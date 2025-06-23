@@ -1,0 +1,129 @@
+import os
+import json
+import uuid
+from datetime import datetime
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+
+course_bp = Blueprint('course', __name__)
+
+COURSES_DIR = "courses"
+
+@course_bp.route('/create', methods=['GET', 'POST'])
+def create_course():
+    if request.method == 'POST':
+        title = request.form['course_title']
+        code = request.form['course_code']
+        
+        if not title or not code:
+            flash('Title and code are required.', 'error')
+            return redirect(url_for('course.create_course'))
+
+        course_id = str(uuid.uuid4())
+        course_dir = os.path.join(COURSES_DIR, course_id)
+        os.makedirs(course_dir, exist_ok=True)
+
+        meta = {
+            "id": course_id,
+            "title": title,
+            "code": code,
+            "created": datetime.now().strftime("%Y-%m-%d")
+        }
+
+        with open(os.path.join(course_dir, 'course_meta.json'), 'w') as f:
+            json.dump(meta, f, indent=2)
+
+        flash('Course created successfully!', 'success')
+        return redirect(url_for('course.course_description', id=course_id))
+
+    return render_template('create_course.html')
+
+@course_bp.route('/course/<id>/description', methods=['GET', 'POST'])
+def course_description(id):
+    meta_path = os.path.join(COURSES_DIR, id, 'course_meta.json')
+    if not os.path.exists(meta_path):
+        flash('Course not found.', 'error')
+        return redirect(url_for('main.index'))
+
+    with open(meta_path, 'r') as f:
+        meta = json.load(f)
+
+    description_path = os.path.join(COURSES_DIR, id, 'description.md')
+    if request.method == 'POST':
+        description = request.form['description']
+        with open(description_path, 'w') as f:
+            f.write(description)
+        flash('Description saved successfully!', 'success')
+        return redirect(url_for('course.course_description', id=id))
+
+    description = ""
+    if os.path.exists(description_path):
+        with open(description_path, 'r') as f:
+            description = f.read()
+
+    return render_template('course_description.html', course=meta, description=description)
+
+@course_bp.route('/course/<id>/alignment', methods=['GET', 'POST'])
+def course_alignment(id):
+    meta_path = os.path.join(COURSES_DIR, id, 'course_meta.json')
+    if not os.path.exists(meta_path):
+        flash('Course not found.', 'error')
+        return redirect(url_for('main.index'))
+
+    with open(meta_path, 'r') as f:
+        meta = json.load(f)
+
+    alignment_path = os.path.join(COURSES_DIR, id, 'alignment.json')
+
+    if request.method == 'POST':
+        try:
+            alignment_data = json.loads(request.form['alignment_data'])
+            with open(alignment_path, 'w') as f:
+                json.dump(alignment_data, f, indent=2)
+            flash('Alignment table saved successfully!', 'success')
+        except (json.JSONDecodeError, KeyError) as e:
+            flash(f'Error saving alignment table: {e}', 'error')
+        return redirect(url_for('course.course_alignment', id=id))
+
+    alignment_data = []
+    if os.path.exists(alignment_path):
+        with open(alignment_path, 'r') as f:
+            alignment_data = json.load(f)
+
+    return render_template('course_alignment.html', course=meta, alignment_data=alignment_data)
+
+@course_bp.route('/course/<id>/assessment-plan')
+def assessment_plan(id):
+    meta_path = os.path.join(COURSES_DIR, id, 'course_meta.json')
+    if not os.path.exists(meta_path):
+        flash('Course not found.', 'error')
+        return redirect(url_for('main.index'))
+    with open(meta_path, 'r') as f:
+        meta = json.load(f)
+    return render_template('placeholder.html', course=meta, page_title="Assessment Plan")
+
+@course_bp.route('/course/<id>/course-map')
+def course_map(id):
+    meta_path = os.path.join(COURSES_DIR, id, 'course_meta.json')
+    if not os.path.exists(meta_path):
+        flash('Course not found.', 'error')
+        return redirect(url_for('main.index'))
+    with open(meta_path, 'r') as f:
+        meta = json.load(f)
+    
+    course_map_path = os.path.join(COURSES_DIR, id, 'course_map.json')
+    course_map_data = []
+    if os.path.exists(course_map_path):
+        with open(course_map_path, 'r') as f:
+            course_map_data = json.load(f)
+
+    return render_template('course_map.html', course=meta, course_map=course_map_data)
+
+@course_bp.route('/course/<id>/topic-plan')
+def topic_plan(id):
+    meta_path = os.path.join(COURSES_DIR, id, 'course_meta.json')
+    if not os.path.exists(meta_path):
+        flash('Course not found.', 'error')
+        return redirect(url_for('main.index'))
+    with open(meta_path, 'r') as f:
+        meta = json.load(f)
+    return render_template('placeholder.html', course=meta, page_title="Topic Plan")

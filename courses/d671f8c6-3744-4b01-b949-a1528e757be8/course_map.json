@@ -1,0 +1,131 @@
+[
+  {
+    "title": "Introduction to Raster and Vector Graphics",
+    "description": "Learn the fundamentals of raster and vector graphics, including image editing, vector creation, and combining these elements for effective design solutions.",
+    "learning_outcomes": {
+      "Learn basic image editing and vector creation": [
+        "LO1"
+      ],
+      "Combine raster and vector elements for design": [
+        "LO1"
+      ]
+    }
+  },
+  {
+    "title": "Advanced Image Manipulation Techniques",
+    "description": "Explore advanced techniques in image manipulation using industry-standard software to enhance and create sophisticated graphic designs.",
+    "learning_outcomes": {
+      "Utilize advanced features in graphic editing software": [
+        "LO1"
+      ],
+      "Create complex design system components": [
+        "LO1"
+      ]
+    }
+  },
+  {
+    "title": "Fundamentals of Typography",
+    "description": "Understand and apply key typography principles to enhance readability and establish visual hierarchy in designs.",
+    "learning_outcomes": {
+      "Apply typography principles: readability and hierarchy": [
+        "LO2"
+      ],
+      "Select and pair typefaces effectively": [
+        "LO2"
+      ]
+    }
+  },
+  {
+    "title": "Typography in Design Systems",
+    "description": "Delve into the use of typography within design systems, focusing on grid layouts and type alignment to produce cohesive, professional presentations.",
+    "learning_outcomes": {
+      "Use grids and alignment in typographic layouts": [
+        "LO2"
+      ]
+    }
+  },
+  {
+    "title": "Designing with Cultural Perspectives",
+    "description": "Learn to create inclusive design solutions by incorporating cultural motifs and aligning work with ethical standards and cultural principles such as te Tiriti o Waitangi.",
+    "learning_outcomes": {
+      "Incorporate cultural motifs: te ao M\u0101ori": [
+        "LO4"
+      ],
+      "Design solutions respecting cultural ethics": [
+        "LO4"
+      ]
+    }
+  },
+  {
+    "title": "Ethical Design Practices",
+    "description": "Examine the ethical considerations in graphic design, focusing on the respectful use of cultural imagery and aligning designs with societal values.",
+    "learning_outcomes": {
+      "Apply ethical considerations in design": [
+        "LO4"
+      ]
+    }
+  },
+  {
+    "title": "Structured Design Processes",
+    "description": "Understand the structured design process, including ideation techniques and workflow management, to address design challenges effectively.",
+    "learning_outcomes": {
+      "Develop structured design workflows": [
+        "LO5"
+      ],
+      "Employ ideation techniques like mind mapping": [
+        "LO5"
+      ]
+    }
+  },
+  {
+    "title": "Concept Development and Review",
+    "description": "Refine design concepts through development phases and peer reviews, ensuring a consistent and polished design output.",
+    "learning_outcomes": {
+      "Engage in peer review for concept development": [
+        "LO5"
+      ]
+    }
+  },
+  {
+    "title": "Image Preparation for Digital and Print",
+    "description": "Learn the technical aspects of preparing images for both digital and print media, including file formats, color modes, and resolution settings.",
+    "learning_outcomes": {
+      "Prepare images for digital and print formats": [
+        "LO1"
+      ],
+      "Optimize images for various outputs": [
+        "LO1"
+      ]
+    }
+  },
+  {
+    "title": "Understanding Design Trends",
+    "description": "Explore the history and evolution of design trends to better evaluate and predict future industry directions.",
+    "learning_outcomes": {
+      "Analyse historical and contemporary design trends": [
+        "LO6"
+      ]
+    }
+  },
+  {
+    "title": "Evaluating Design Solutions",
+    "description": "Develop robust evaluation techniques to compare design solutions against current industry standards and best practices.",
+    "learning_outcomes": {
+      "Assess designs using industry benchmarks": [
+        "LO6"
+      ],
+      "Apply best practices in design evaluation": [
+        "LO6"
+      ]
+    }
+  },
+  {
+    "title": "Emerging Technologies in Graphic Design",
+    "description": "Stay abreast of the latest technology trends and their application within the field of graphic design to maintain a competitive edge.",
+    "learning_outcomes": {
+      "Incorporate emerging graphic design technologies": [
+        "LO6"
+      ]
+    }
+  }
+]

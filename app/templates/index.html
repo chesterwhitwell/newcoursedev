@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Courses - {{ super() }}{% endblock %}
+
+{% block breadcrumbs %}
+    <span class="text-gray-500">Home</span>
+{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-semibold">Courses</h1>
+    <a href="{{ url_for('course.create_course') }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+        Create New Course
+    </a>
+</div>
+
+<div class="bg-white shadow-md rounded my-6">
+    <table class="min-w-full table-auto">
+        <thead class="bg-gray-200">
+            <tr>
+                <th class="px-6 py-3 border-b-2 border-gray-300 text-left text-xs leading-4 font-medium text-gray-600 uppercase tracking-wider">Course Title</th>
+                <th class="px-6 py-3 border-b-2 border-gray-300 text-left text-xs leading-4 font-medium text-gray-600 uppercase tracking-wider">Course Code</th>
+                <th class="px-6 py-3 border-b-2 border-gray-300 text-left text-xs leading-4 font-medium text-gray-600 uppercase tracking-wider">Date Created</th>
+                <th class="px-6 py-3 border-b-2 border-gray-300"></th>
+            </tr>
+        </thead>
+        <tbody class="bg-white">
+            {% for course in courses %}
+            <tr>
+                <td class="px-6 py-4 whitespace-no-wrap border-b border-gray-200">
+                    <a href="{{ url_for('course.course_description', id=course.id) }}" class="text-blue-600 hover:underline">{{ course.title }}</a>
+                </td>
+                <td class="px-6 py-4 whitespace-no-wrap border-b border-gray-200">{{ course.code }}</td>
+                <td class="px-6 py-4 whitespace-no-wrap border-b border-gray-200">{{ course.created }}</td>
+                <td class="px-6 py-4 whitespace-no-wrap text-right border-b border-gray-200 text-sm leading-5 font-medium">
+                    <a href="{{ url_for('course.course_description', id=course.id) }}" class="text-indigo-600 hover:text-indigo-900">View</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" class="text-center py-10">No courses found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
