@@ -36,20 +36,71 @@
     </form>
 </div>
 
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-    {% for topic in course_map %}
-    <div class="bg-white shadow-md rounded-lg p-6">
-        <h3 class="text-xl font-semibold mb-2">{{ topic.title }}</h3>
-        <p class="text-gray-700 mb-4">{{ topic.description }}</p>
-        <h4 class="font-semibold mb-2">Topic Learning Outcomes:</h4>
-        <ul class="list-disc list-inside text-gray-600">
-            {% for tlo, aligned_los in topic.learning_outcomes.items() %}
-            <li>{{ tlo }} (aligns with: {{ aligned_los | join(', ') }})</li>
-            {% endfor %}
-        </ul>
+<form id="course-map-form" method="POST">
+    <div id="course-map-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for topic in course_map %}
+        <div class="bg-white shadow-md rounded-lg p-6" data-id="{{ loop.index0 }}">
+            <h3 class="text-xl font-semibold mb-2">{{ topic.title }}</h3>
+            <p class="text-gray-700 mb-4">{{ topic.description }}</p>
+            <h4 class="font-semibold mb-2">Topic Learning Outcomes:</h4>
+            <ul class="list-disc list-inside text-gray-600">
+                {% for tlo, aligned_los in topic.learning_outcomes.items() %}
+                <li>{{ tlo }} ({{ aligned_los | join(', ') }})</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% else %}
+        <p class="text-center col-span-full">No course map found. Generate one using the button above.</p>
+        {% endfor %}
     </div>
-    {% else %}
-    <p class="text-center col-span-full">No course map found. Generate one using the button above.</p>
-    {% endfor %}
-</div>
+    <textarea name="course_map_data" id="course_map_data" style="display:none;"></textarea>
+    <button type="submit" class="mt-6 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+        Save Order
+    </button>
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.14.0/Sortable.min.js"></script>
+<script>
+    const courseMapData = '{{ course_map | tojson | safe }}';
+    const form = document.getElementById('course-map-form');
+    const container = document.getElementById('course-map-container');
+    
+    if (container && courseMapData) {
+        try {
+            const courseMap = JSON.parse(courseMapData);
+            if (courseMap.length > 0) {
+                new Sortable(container, {
+                    animation: 150,
+                    ghostClass: 'bg-blue-100'
+                });
+
+                form.addEventListener('submit', function(e) {
+                    const newOrder = [];
+                    const items = container.querySelectorAll('[data-id]');
+                    items.forEach(item => {
+                        const originalIndex = parseInt(item.dataset.id);
+                        newOrder.push(courseMap[originalIndex]);
+                    });
+                    document.getElementById('course_map_data').value = JSON.stringify(newOrder, null, 2);
+                });
+            } else {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    alert("There is no course map to save.");
+                });
+            }
+        } catch (error) {
+            console.error("Error parsing course map data:", error);
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert("Error: Could not save course map due to invalid data.");
+            });
+        }
+    } else {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert("There is no course map to save.");
+        });
+    }
+</script>
 {% endblock %}

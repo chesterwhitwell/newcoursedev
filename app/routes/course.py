@@ -101,7 +101,7 @@ def assessment_plan(id):
         meta = json.load(f)
     return render_template('placeholder.html', course=meta, page_title="Assessment Plan")
 
-@course_bp.route('/course/<id>/course-map')
+@course_bp.route('/course/<id>/course-map', methods=['GET', 'POST'])
 def course_map(id):
     meta_path = os.path.join(COURSES_DIR, id, 'course_meta.json')
     if not os.path.exists(meta_path):
@@ -111,6 +111,17 @@ def course_map(id):
         meta = json.load(f)
     
     course_map_path = os.path.join(COURSES_DIR, id, 'course_map.json')
+
+    if request.method == 'POST':
+        try:
+            course_map_data = json.loads(request.form['course_map_data'])
+            with open(course_map_path, 'w') as f:
+                json.dump(course_map_data, f, indent=2)
+            flash('Course map order saved successfully!', 'success')
+        except (json.JSONDecodeError, KeyError) as e:
+            flash(f'Error saving course map: {e}', 'error')
+        return redirect(url_for('course.course_map', id=id))
+
     course_map_data = []
     if os.path.exists(course_map_path):
         with open(course_map_path, 'r') as f:
