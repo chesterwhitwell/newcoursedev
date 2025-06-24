@@ -3,7 +3,7 @@ import json
 from flask import Blueprint, request, redirect, url_for, flash
 from pydantic import BaseModel
 from typing import List, Dict
-from app.config import client
+from app.config import Config
 
 class Alignment(BaseModel):
     learning_outcome: str
@@ -62,7 +62,7 @@ def generate_alignment(id):
         prompt = f.read()
 
     try:
-        response = client.responses.parse(
+        response = Config.client.responses.parse(
             model="gpt-4o-2024-08-06",
             input=[
                 {"role": "system", "content": prompt},
@@ -105,7 +105,7 @@ def generate_course_map(id):
     full_prompt = f"{prompt}\n\nCourse Description:\n{description}\n\nAlignment Table:\n{alignment_table}\n\nNumber of Topics: {num_topics}"
 
     try:
-        response = client.chat.completions.create(
+        response = Config.client.chat.completions.create(
             model="gpt-4o-2024-08-06",
             messages=[
                 {"role": "system", "content": "You are a course design assistant."},

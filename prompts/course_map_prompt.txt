@@ -5,6 +5,10 @@ Return a JSON object with a single key, "course_map", which is a list of topics.
 Each topic in the list should be an object with the following keys:
 - "title": A string for the topic title.
 - "description": A string for the topic description.
-- "learning_outcomes": A dictionary where each key is a topic learning outcome (string) and the value is a list of the main course learning outcome IDs (e.g., ["LO1", "LO3"]) that it aligns with.
+- "learning_outcomes": A dictionary where each key is a topic learning outcome (string) and the value is a list of 1 or 2 of the main course learning outcome IDs (e.g., ["LO1", "LO3"]) that it aligns with. create 5 "learning_outcomes"
+
+focuse on content aligned to the information provided, no capstone or projects.
 
 The number of topics should be between 5 and 20, as specified by the user.
+
+Learning outcomes must follow the structure Verb, Content, Context. Using verbs aligned with Blooms taxonomy, that scaffold towards achieving the verbs defined in the course learning outcomes.
