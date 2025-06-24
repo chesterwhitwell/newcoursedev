@@ -67,7 +67,10 @@
     </div>
 </div>
 
-<form id="alignment-form" method="POST" data-alignment-data="{{ alignment_data | tojson | safe }}">
+<script>
+    const alignmentData = {{ alignment_data | tojson | safe }};
+</script>
+<form id="alignment-form" action="{{ url_for('api.save_alignment_table', id=course.id) }}" method="POST">
     <div class="bg-white shadow-md rounded my-6">
         <table id="alignment-table" class="min-w-full table-auto">
             <thead class="bg-gray-200">

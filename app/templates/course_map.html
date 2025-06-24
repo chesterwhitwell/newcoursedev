@@ -36,7 +36,10 @@
     </form>
 </div>
 
-<form id="course-map-form" method="POST" data-course-map="{{ course_map | tojson | safe }}">
+<script>
+    const courseMapData = {{ course_map | tojson | safe }};
+</script>
+<form id="course-map-form" action="{{ url_for('api.save_course_map', id=course.id) }}" method="POST">
     <div id="course-map-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {% for topic in course_map %}
 <div class="bg-white shadow-md rounded-lg p-6" data-id="{{ loop.index0 }}">

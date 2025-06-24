@@ -3,10 +3,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const alignmentForm = document.getElementById('alignment-form');
     if (!alignmentForm) return;
 
-    const alignmentDataString = alignmentForm.dataset.alignmentData;
-    if (!alignmentDataString) return;
-
-    const alignmentData = JSON.parse(alignmentDataString);
     const table = document.getElementById('alignment-table');
 
     function saveAlignmentTable() {
@@ -16,10 +12,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const learning_outcome = row.cells[0].innerText;
             
             const skills_knowledge_ul = row.cells[1].querySelector('ul');
-            const skills_knowledge = skills_knowledge_ul ? Array.from(skills_knowledge_ul.querySelectorAll('li')).map(li => li.innerText) : [row.cells[1].innerText];
+            const skills_knowledge = skills_knowledge_ul 
+                ? Array.from(skills_knowledge_ul.querySelectorAll('li')).map(li => li.innerText) 
+                : row.cells[1].innerText.split('\n').filter(line => line.trim() !== '');
 
             const industry_evidence_ul = row.cells[2].querySelector('ul');
-            const industry_evidence = industry_evidence_ul ? Array.from(industry_evidence_ul.querySelectorAll('li')).map(li => li.innerText) : [row.cells[2].innerText];
+            const industry_evidence = industry_evidence_ul 
+                ? Array.from(industry_evidence_ul.querySelectorAll('li')).map(li => li.innerText)
+                : row.cells[2].innerText.split('\n').filter(line => line.trim() !== '');
 
             data.push({
                 learning_outcome: learning_outcome,
@@ -48,23 +48,32 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // alignmentData is now defined in a script tag in the HTML
+    let alignmentData = window.alignmentData || [];
+
     if (alignmentData && alignmentData.length > 0) {
         const generateForm = document.getElementById('generate-form');
         const modal = document.getElementById('confirmation-modal');
         const confirmBtn = document.getElementById('confirm-overwrite');
         const cancelBtn = document.getElementById('cancel-overwrite');
 
-        generateForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            modal.classList.remove('hidden');
-        });
+        if (generateForm) {
+            generateForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                if (modal) modal.classList.remove('hidden');
+            });
+        }
 
-        confirmBtn.addEventListener('click', function() {
-            generateForm.submit();
-        });
+        if (confirmBtn) {
+            confirmBtn.addEventListener('click', function() {
+                generateForm.submit();
+            });
+        }
 
-        cancelBtn.addEventListener('click', function() {
-            modal.classList.add('hidden');
-        });
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', function() {
+                if (modal) modal.classList.add('hidden');
+            });
+        }
     }
 });

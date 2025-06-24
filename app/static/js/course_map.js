@@ -3,7 +3,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const courseMapForm = document.getElementById('course-map-form');
     if (!courseMapForm) return;
 
-    const courseMapDataString = courseMapForm.dataset.courseMap;
     const container = document.getElementById('course-map-container');
 
     function saveCourseMap() {
@@ -15,13 +14,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const learningOutcomesList = item.querySelector('ul');
             const learning_outcomes = {};
             
-            learningOutcomesList.querySelectorAll('li').forEach(li => {
-                const text = li.innerText;
-                const match = text.match(/(.*) \((.*)\)/);
+            const lines = learningOutcomesList.innerText.split('\n').filter(line => line.trim() !== '');
+            lines.forEach(line => {
+                const match = line.match(/(.*) \((.*)\)/);
                 if (match) {
                     const tlo = match[1];
                     const aligned_los = match[2].split(', ');
                     learning_outcomes[tlo] = aligned_los;
+                } else {
+                    // If no match, maybe it's a new item without alignment yet
+                    learning_outcomes[line] = [];
                 }
             });
 
@@ -46,28 +48,24 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     
-    if (container && courseMapDataString) {
-        try {
-            const courseMap = JSON.parse(courseMapDataString);
-            if (courseMap.length > 0) {
-                new Sortable(container, {
-                    animation: 150,
-                    ghostClass: 'bg-blue-100',
-                    onEnd: function () {
-                        const items = container.querySelectorAll('.topic-number');
-                        items.forEach((item, index) => {
-                            item.innerText = index + 1;
-                        });
-                        saveCourseMap();
-                    }
-                });
+    if (container) {
+        // courseMapData is now defined in a script tag in the HTML
+        let courseMap = courseMapData || [];
 
-                container.querySelectorAll('[contenteditable="true"]').forEach(element => {
-                    element.addEventListener('blur', saveCourseMap);
+        new Sortable(container, {
+            animation: 150,
+            ghostClass: 'bg-blue-100',
+            onEnd: function () {
+                const items = container.querySelectorAll('.topic-number');
+                items.forEach((item, index) => {
+                    item.innerText = index + 1;
                 });
+                saveCourseMap();
             }
-        } catch (error) {
-            console.error("Error parsing course map data:", error);
-        }
+        });
+
+        container.querySelectorAll('[contenteditable="true"]').forEach(element => {
+            element.addEventListener('blur', saveCourseMap);
+        });
     }
 });
