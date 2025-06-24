@@ -36,7 +36,7 @@
     </form>
 </div>
 
-<form id="course-map-form" method="POST">
+<form id="course-map-form" method="POST" data-course-map="{{ course_map | tojson | safe }}">
     <div id="course-map-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {% for topic in course_map %}
 <div class="bg-white shadow-md rounded-lg p-6" data-id="{{ loop.index0 }}">
@@ -57,74 +57,5 @@
 </form>
 
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.14.0/Sortable.min.js"></script>
-<script>
-    const courseMapData = '{{ course_map | tojson | safe }}';
-    const form = document.getElementById('course-map-form');
-    const container = document.getElementById('course-map-container');
-
-    function saveCourseMap() {
-        const newCourseMap = [];
-        const items = container.querySelectorAll('[data-id]');
-        items.forEach(item => {
-            const title = item.querySelector('h3').innerText.replace(/^\d+\.\s/, '');
-            const description = item.querySelector('p').innerText;
-            const learningOutcomesList = item.querySelector('ul');
-            const learning_outcomes = {};
-            
-            learningOutcomesList.querySelectorAll('li').forEach(li => {
-                const text = li.innerText;
-                const match = text.match(/(.*) \((.*)\)/);
-                if (match) {
-                    const tlo = match[1];
-                    const aligned_los = match[2].split(', ');
-                    learning_outcomes[tlo] = aligned_los;
-                }
-            });
-
-            newCourseMap.push({
-                title: title,
-                description: description,
-                learning_outcomes: learning_outcomes
-            });
-        });
-        
-        const courseMapDataTextarea = document.getElementById('course_map_data');
-        courseMapDataTextarea.value = JSON.stringify(newCourseMap, null, 2);
-
-        const formData = new FormData(form);
-        fetch(form.action, {
-            method: 'POST',
-            body: formData
-        }).then(response => {
-            if (!response.ok) {
-                alert('Error saving course map.');
-            }
-        });
-    }
-    
-    if (container && courseMapData) {
-        try {
-            const courseMap = JSON.parse(courseMapData);
-            if (courseMap.length > 0) {
-                new Sortable(container, {
-                    animation: 150,
-                    ghostClass: 'bg-blue-100',
-                    onEnd: function () {
-                        const items = container.querySelectorAll('.topic-number');
-                        items.forEach((item, index) => {
-                            item.innerText = index + 1;
-                        });
-                        saveCourseMap();
-                    }
-                });
-
-                container.querySelectorAll('[contenteditable="true"]').forEach(element => {
-                    element.addEventListener('blur', saveCourseMap);
-                });
-            }
-        } catch (error) {
-            console.error("Error parsing course map data:", error);
-        }
-    }
-</script>
+<script src="{{ url_for('static', filename='js/course_map.js') }}"></script>
 {% endblock %}
