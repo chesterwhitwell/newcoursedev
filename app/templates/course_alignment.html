@@ -68,7 +68,7 @@
 </div>
 
 <script>
-    const alignmentData = {{ alignment_data | tojson | safe }};
+    window.alignmentData = {{ alignment_data | tojson | safe }};
 </script>
 <form id="alignment-form" action="{{ url_for('api.save_alignment_table', id=course.id) }}" method="POST">
     <div class="bg-white shadow-md rounded my-6">
@@ -83,7 +83,7 @@
             <tbody class="bg-white">
                 {% for item in alignment_data %}
                 <tr>
-                    <td class="px-6 py-4 border-b border-gray-200" contenteditable="true">{{ item.learning_outcome }}</td>
+                    <td class="px-6 py-4 border-b border-gray-200">{{ item.learning_outcome }}</td>
                     <td class="px-6 py-4 border-b border-gray-200" contenteditable="true">
                         <ul class="list-disc list-inside hanging-indent">
                             {% for skill in item.skills_knowledge %}
