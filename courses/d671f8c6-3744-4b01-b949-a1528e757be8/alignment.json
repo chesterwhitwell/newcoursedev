@@ -2,15 +2,13 @@
   {
     "learning_outcome": "Apply raster and vector graphic skills to create design system components.",
     "skills_knowledge": [
-      "Image editing and manipulation",
-      "Software proficiency in Photoshop and GIMP",
-      "Vector graphic creation with Illustrator and Inkscape",
-      "Composite design using both raster and vector elements"
+      "Image editing and manipulation using Photoshop and GIMP",
+      "Vector graphic creation and refinement using Illustrator and Inkscape",
+      "Combining raster and vector elements"
     ],
     "industry_evidence": [
-      "Portfolios showing raster and vector design projects",
-      "Industry software proficiency certification",
-      "Completed design system projects"
+      "Proficiency in Adobe Creative Suite",
+      "Portfolio showcasing composite designs"
     ]
   },
   {
@@ -18,51 +16,47 @@
     "skills_knowledge": [
       "Typography principles: readability, hierarchy, spacing",
       "Font pairing and typeface selection",
-      "Grids and alignment techniques for layout"
+      "Applying grids and alignment"
     ],
     "industry_evidence": [
-      "Design samples demonstrating effective typography",
-      "Client feedback on readability and layout",
-      "Typography-focused project artifacts"
+      "Projects demonstrating effective typographic hierarchy",
+      "Use of industry-standard fonts and layouts"
     ]
   },
   {
     "learning_outcome": "Incorporate cultural perspectives and ethical considerations to create inclusive design solutions.",
     "skills_knowledge": [
-      "Motifs and design approaches inspired by te ao M\u0101ori",
-      "Aligning with te Tiriti o Waitangi principles",
+      "Incorporating motifs inspired by te ao M\u0101ori",
+      "Aligning design solutions with te Tiriti o Waitangi principles",
       "Ethical use of cultural imagery"
     ],
     "industry_evidence": [
-      "Projects aligning with cultural and ethical guidelines",
-      "Feedback from cultural advisors",
-      "Case studies on inclusive design solutions"
+      "Designs that reflect cultural inclusivity",
+      "Recognition of cultural sensitivity in design work"
     ]
   },
   {
     "learning_outcome": "Apply a structured design process in response to design challenges.",
     "skills_knowledge": [
-      "Ideation techniques: mind mapping, brainstorming",
-      "Structured design workflows",
+      "Ideation techniques like mind mapping and brainstorming",
+      "Structured design workflows including waterfall methodologies",
       "Concept development and peer review"
     ],
     "industry_evidence": [
-      "Design process documentation",
-      "Workflow diagrams and project timelines",
-      "Peer review feedback reports"
+      "Documented design process in project work",
+      "Examples of iterative design and feedback integration"
     ]
   },
   {
     "learning_outcome": "Evaluate design solutions based on industry trends, emerging technologies, and best practices.",
     "skills_knowledge": [
-      "Assessment against industry benchmarks",
-      "Historical and contemporary trend analysis",
+      "Assessing design work against industry benchmarks",
+      "Analysing historical and contemporary design trends",
       "Best practices in static media design"
     ],
     "industry_evidence": [
-      "Reports on design evaluation",
-      "Presentations on trend analysis",
-      "Design effectiveness case studies"
+      "Critiques that reference industry standards",
+      "Adaptation to emerging design technologies"
     ]
   }
 ]

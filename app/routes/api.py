@@ -69,6 +69,7 @@ def generate_alignment(id):
                 {"role": "user", "content": description}
             ],
             text_format=AlignmentResponse,
+            temperature=0.7,
         )
         
         parsed_response = response.output_parsed
@@ -111,7 +112,8 @@ def generate_course_map(id):
                 {"role": "system", "content": "You are a course design assistant."},
                 {"role": "user", "content": full_prompt}
             ],
-            response_format={"type": "json_schema", "json_schema": course_map_schema}
+            response_format={"type": "json_schema", "json_schema": course_map_schema},
+            temperature=0.7,
         )
         
         course_map_data = json.loads(response.choices[0].message.content)

@@ -82,14 +82,14 @@
                 <tr>
                     <td class="px-6 py-4 border-b border-gray-200" contenteditable="true">{{ item.learning_outcome }}</td>
                     <td class="px-6 py-4 border-b border-gray-200" contenteditable="true">
-                        <ul class="list-disc list-inside">
+                        <ul class="list-disc list-inside hanging-indent">
                             {% for skill in item.skills_knowledge %}
                             <li>{{ skill }}</li>
                             {% endfor %}
                         </ul>
                     </td>
                     <td class="px-6 py-4 border-b border-gray-200" contenteditable="true">
-                        <ul class="list-disc list-inside">
+                        <ul class="list-disc list-inside hanging-indent">
                             {% for evidence in item.industry_evidence %}
                             <li>{{ evidence }}</li>
                             {% endfor %}
@@ -105,16 +105,14 @@
         </table>
     </div>
     <textarea name="alignment_data" id="alignment_data" style="display:none;"></textarea>
-    <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-        Save Alignment Table
-    </button>
 </form>
 
 <script>
     const alignmentData = JSON.parse('{{ alignment_data | tojson | safe }}');
+    const form = document.getElementById('alignment-form');
+    const table = document.getElementById('alignment-table');
 
-    document.getElementById('alignment-form').addEventListener('submit', function(e) {
-        const table = document.getElementById('alignment-table');
+    function saveAlignmentTable() {
         const data = [];
         for (let i = 1; i < table.rows.length; i++) {
             const row = table.rows[i];
@@ -132,8 +130,26 @@
                 industry_evidence: industry_evidence
             });
         }
-        document.getElementById('alignment_data').value = JSON.stringify(data, null, 2);
-    });
+        
+        const alignmentDataTextarea = document.getElementById('alignment_data');
+        alignmentDataTextarea.value = JSON.stringify(data, null, 2);
+
+        const formData = new FormData(form);
+        fetch(form.action, {
+            method: 'POST',
+            body: formData
+        }).then(response => {
+            if (!response.ok) {
+                alert('Error saving alignment table.');
+            }
+        });
+    }
+
+    if (table) {
+        table.querySelectorAll('[contenteditable="true"]').forEach(element => {
+            element.addEventListener('blur', saveAlignmentTable);
+        });
+    }
 
     if (alignmentData && alignmentData.length > 0) {
         const generateForm = document.getElementById('generate-form');
