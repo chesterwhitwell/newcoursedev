@@ -4,10 +4,14 @@ from app.config import Config
 from pydantic import BaseModel
 from typing import List, Dict
 
+class LearningOutcome(BaseModel):
+    tlo: str
+    aligned_los: List[str]
+
 class Topic(BaseModel):
     title: str
     description: str
-    learning_outcomes: Dict[str, List[str]]
+    learning_outcomes: List[LearningOutcome]
 
 course_map_schema = {
     "name": "course_map_response",
@@ -22,8 +26,15 @@ course_map_schema = {
                         "title": {"type": "string"},
                         "description": {"type": "string"},
                         "learning_outcomes": {
-                            "type": "object",
-                            "additionalProperties": {"type": "array", "items": {"type": "string"}}
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "tlo": {"type": "string"},
+                                    "aligned_los": {"type": "array", "items": {"type": "string"}}
+                                },
+                                "required": ["tlo", "aligned_los"]
+                            }
                         }
                     },
                     "required": ["title", "description", "learning_outcomes"]

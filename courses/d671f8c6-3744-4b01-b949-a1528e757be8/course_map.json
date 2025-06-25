@@ -20,7 +20,8 @@
         "LO1",
         "LO6"
       ]
-    }
+    },
+    "id": "ce5dd306-1b1d-4470-8f2e-612aa7d34e7c"
   },
   {
     "title": "Preparing Images for Print and Digital",
@@ -43,7 +44,8 @@
         "LO1",
         "LO6"
       ]
-    }
+    },
+    "id": "6b66878a-3ba1-43d5-8dd7-88b3630ef496"
   },
   {
     "title": "Cultural Perspectives in Design",
@@ -65,7 +67,8 @@
         "LO4",
         "LO6"
       ]
-    }
+    },
+    "id": "5cebdc59-0ac9-4987-bb89-3186e9c5b7bb"
   },
   {
     "title": "Structured Design Processes",
@@ -87,7 +90,8 @@
         "LO5",
         "LO6"
       ]
-    }
+    },
+    "id": "1a9f814d-8699-4784-b06b-05149c4fd5be"
   },
   {
     "title": "Typography Principles and Practices",
@@ -110,7 +114,8 @@
         "LO2",
         "LO6"
       ]
-    }
+    },
+    "id": "0b549373-9298-4a56-a0fa-14e7c1113637"
   },
   {
     "title": "Evaluating Design Solutions",
@@ -131,7 +136,8 @@
       "Critique design work using industry standards as a reference": [
         "LO6"
       ]
-    }
+    },
+    "id": "71ed932e-1145-4075-867b-1da3ccf32d57"
   },
   {
     "title": "Advanced Raster Graphic Techniques",
@@ -153,7 +159,8 @@
       "Demonstrate proficiency in raster graphic software tools": [
         "LO1"
       ]
-    }
+    },
+    "id": "5db501a8-333e-42c7-b3a1-6868d45b340f"
   },
   {
     "title": "Advanced Vector Graphic Techniques",
@@ -175,7 +182,8 @@
       "Demonstrate proficiency in vector graphic software tools": [
         "LO1"
       ]
-    }
+    },
+    "id": "fe239a3a-a3b2-410e-8867-44622c18a881"
   },
   {
     "title": "Integrating Typography and Graphics",
@@ -198,7 +206,8 @@
       "Demonstrate effective use of typography in graphic design projects": [
         "LO2"
       ]
-    }
+    },
+    "id": "da238f65-b69e-4b1f-85f1-530b907878a8"
   },
   {
     "title": "Design Ethics and Cultural Sensitivity",
@@ -220,7 +229,8 @@
       "Demonstrate ethical considerations in design projects": [
         "LO4"
       ]
-    }
+    },
+    "id": "20c9be93-6217-4692-86ca-01d08fd70905"
   },
   {
     "title": "Emerging Trends in Static Media Design",
@@ -241,7 +251,8 @@
       "Demonstrate awareness of current and future design trends": [
         "LO6"
       ]
-    }
+    },
+    "id": "02eefa94-0b97-42a2-9b1e-677be0627467"
   },
   {
     "title": "Finalizing and Presenting Design Work",
@@ -264,6 +275,7 @@
       "Demonstrate professional presentation skills in design contexts": [
         "LO5"
       ]
-    }
+    },
+    "id": "9765ac13-815c-43fc-8bb5-38680c14ebdb"
   }
 ]

@@ -4,42 +4,102 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // In-memory store for the topic plan data
     let topicPlanData = {};
+    let accordionStates = {};
     const courseMap = window.courseMap;
     const initialTopicPlan = window.initialTopicPlan;
 
     // Function to render the topic plan from the data
     function renderTopicPlan() {
+        // Save current accordion states
+        const currentTopics = topicPlanContainer.querySelectorAll('[data-topic-id]');
+        currentTopics.forEach(topicEl => {
+            const topicId = topicEl.dataset.topicId;
+            const content = topicEl.querySelector('.accordion-content');
+            if (content) {
+                accordionStates[topicId] = content.classList.contains('open');
+            }
+        });
+
         topicPlanContainer.innerHTML = '';
-        courseMap.forEach(topic => {
+        courseMap.forEach((topic, topicIndex) => {
             const engagements = topicPlanData[topic.id] || [];
+            const tloMap = {};
+            if (Array.isArray(topic.learning_outcomes)) {
+                topic.learning_outcomes.forEach((lo, loIndex) => {
+                    tloMap[lo.tlo] = `${topicIndex + 1}.${loIndex + 1}`;
+                });
+            }
 
             const topicEl = document.createElement('div');
             topicEl.className = 'bg-white shadow-md rounded-lg p-6 mb-6';
             topicEl.dataset.topicId = topic.id;
             topicEl.innerHTML = `
                 <div class="flex justify-between items-center cursor-pointer" data-action="toggle-collapse">
-                    <h3 class="text-xl font-semibold">${topic.title}</h3>
-                    <button class="text-gray-500 hover:text-gray-700">▼</button>
+                    <h3 class="text-xl font-semibold">Topic ${topicIndex + 1}: ${topic.title}</h3>
+                    <button class="text-gray-500 hover:text-gray-700 accordion-icon">▼</button>
                 </div>
-                <div class="mt-4" style="display: none;">
+                <div class="accordion-content">
+                    <div class="mt-4">
+                        <p class="text-gray-700 mb-4">${topic.description}</p>
+                    <h4 class="font-semibold mb-2">Topic Learning Outcomes:</h4>
+                    <ul class="list-disc list-inside text-gray-600 hanging-indent mb-4">
+                        ${Array.isArray(topic.learning_outcomes) ? topic.learning_outcomes.map((lo, loIndex) => `<li><strong>${topicIndex + 1}.${loIndex + 1}</strong> ${lo.tlo}</li>`).join('') : ''}
+                    </ul>
                     <div class="engagements-list border-t pt-4 mt-4">
                         ${engagements.map(engagement => `
                             <div class="engagement-item p-2 border-b flex justify-between items-center" data-engagement-id="${engagement.id}">
                                 <span>${engagement.name}</span>
-                                <div>
-                                    <button data-action="edit-engagement" class="text-blue-500 hover:text-blue-700 mr-2">Edit</button>
-                                    <button data-action="delete-engagement" class="text-red-500 hover:text-red-700">Delete</button>
+                                <div class="flex items-center">
+                                    <span class="text-gray-500 mr-4">${engagement.type}</span>
+                                    <span class="text-gray-500 mr-4">TLOs: ${engagement.aligned_tlos.map(tlo => tloMap[tlo]).join(', ')}</span>
+                                    <div>
+                                        <button data-action="edit-engagement" class="text-blue-500 hover:text-blue-700 mr-2">Edit</button>
+                                        <button data-action="delete-engagement" class="text-red-500 hover:text-red-700">Delete</button>
+                                    </div>
                                 </div>
                             </div>
                         `).join('')}
                     </div>
-                    <button data-action="add-engagement" class="mt-4 bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
-                        Add Engagement
-                    </button>
+                        <button data-action="add-engagement" class="mt-4 bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
+                            Add Engagement
+                        </button>
+                    </div>
                 </div>
             `;
             topicPlanContainer.appendChild(topicEl);
 
+            // Restore accordion state
+            const content = topicEl.querySelector('.accordion-content');
+            const icon = topicEl.querySelector('.accordion-icon');
+            if (accordionStates[topic.id]) {
+                content.classList.add('open');
+                icon.classList.add('open');
+            }
+
+            const engagementsList = topicEl.querySelector('.engagements-list');
+            new Sortable(engagementsList, {
+                group: 'engagements',
+                animation: 150,
+                ghostClass: 'bg-blue-100',
+                onEnd: function (evt) {
+                    const itemEl = evt.item;
+                    const toTopicId = evt.to.closest('[data-topic-id]').dataset.topicId;
+                    const fromTopicId = evt.from.closest('[data-topic-id]').dataset.topicId;
+                    const engagementId = itemEl.dataset.engagementId;
+
+                    // Find the engagement
+                    const engagement = topicPlanData[fromTopicId].find(eng => eng.id === engagementId);
+
+                    // Remove from old topic
+                    topicPlanData[fromTopicId] = topicPlanData[fromTopicId].filter(eng => eng.id !== engagementId);
+
+                    // Add to new topic at the correct position
+                    const newIndex = evt.newDraggableIndex;
+                    topicPlanData[toTopicId].splice(newIndex, 0, engagement);
+
+                    saveTopicPlan();
+                }
+            });
         });
     }
 
@@ -99,16 +159,19 @@ document.addEventListener('DOMContentLoaded', function () {
         // Populate TLOs
         const tlosContainer = document.getElementById('engagement-tlos');
         tlosContainer.innerHTML = '';
-        const topic = courseMap.find(t => t.id === topicId);
-        Object.keys(topic.learning_outcomes).forEach(tlo => {
-            const isChecked = engagement && engagement.aligned_tlos.includes(tlo);
-            tlosContainer.innerHTML += `
-                <label class="inline-flex items-center">
-                    <input type="checkbox" class="form-checkbox" value="${tlo}" ${isChecked ? 'checked' : ''}>
-                    <span class="ml-2">${tlo}</span>
-                </label>
-            `;
-        });
+        const topicIndex = courseMap.findIndex(t => t.id === topicId);
+        const topic = courseMap[topicIndex];
+        if (Array.isArray(topic.learning_outcomes)) {
+            topic.learning_outcomes.forEach((lo, loIndex) => {
+                const isChecked = engagement && engagement.aligned_tlos.includes(lo.tlo);
+                tlosContainer.innerHTML += `
+                    <label class="inline-flex items-center">
+                        <input type="checkbox" class="form-checkbox" value="${lo.tlo}" ${isChecked ? 'checked' : ''}>
+                        <span class="ml-2"><strong>${topicIndex + 1}.${loIndex + 1}</strong> ${lo.tlo}</span>
+                    </label>
+                `;
+            });
+        }
 
         updateVolumeMetricInput();
         engagementModal.classList.remove('hidden');
@@ -209,11 +272,11 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         } else if (collapseAction) {
             const topicEl = collapseAction.closest('[data-topic-id]');
-            const content = topicEl.querySelector('.mt-4');
-            const icon = collapseAction.querySelector('button');
-            const isHidden = content.style.display === 'none';
-            content.style.display = isHidden ? 'block' : 'none';
-            icon.textContent = isHidden ? '▲' : '▼';
+            const content = topicEl.querySelector('.accordion-content');
+            const icon = collapseAction.querySelector('.accordion-icon');
+            
+            content.classList.toggle('open');
+            icon.classList.toggle('open');
         }
     });
 
