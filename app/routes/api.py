@@ -1,4 +1,5 @@
 import json
+import uuid
 from flask import Blueprint, request, redirect, url_for, flash
 from app.services.course_service import CourseService
 from app.services.ai_service import AIService
@@ -33,6 +34,8 @@ def generate_course_map(id):
 
     try:
         course_map_data = AIService.generate_course_map_data(description, alignment_table, num_topics)
+        for topic in course_map_data:
+            topic['id'] = str(uuid.uuid4())
         CourseService.save_course_map(id, course_map_data)
         flash('Course map generated successfully!', 'success')
     except Exception as e:

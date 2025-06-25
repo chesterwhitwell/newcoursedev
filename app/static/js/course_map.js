@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const newCourseMap = [];
         const items = container.querySelectorAll('[data-id]');
         items.forEach(item => {
+            const id = item.dataset.id;
             const title = item.querySelector('h3').innerText.replace(/^\d+\.\s/, '');
             const description = item.querySelector('p').innerText;
             const learningOutcomesList = item.querySelector('ul');
@@ -28,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             newCourseMap.push({
+                id: id,
                 title: title,
                 description: description,
                 learning_outcomes: learning_outcomes
