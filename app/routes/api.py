@@ -1,8 +1,9 @@
 import json
 import uuid
-from flask import Blueprint, request, redirect, url_for, flash
+from flask import Blueprint, request, redirect, url_for, flash, jsonify
 from app.services.course_service import CourseService
 from app.services.ai_service import AIService
+from app.config import Config
 
 api_bp = Blueprint('api', __name__)
 
@@ -60,6 +61,16 @@ def save_course_map(id):
             logging.error(f"Error saving course map for course {id}: {e}", exc_info=True)
             return {"message": f"Error saving course map: {e}"}, 500
     return {"message": "No data to save."}, 400
+
+@api_bp.route('/engagement-schema', methods=['GET'])
+def get_engagement_schema():
+    schema = {
+        'common_properties': [
+            {'id': prop[0], 'config': prop[1]} for prop in Config.COMMON_ENGAGEMENT_PROPERTIES
+        ],
+        'engagement_types': Config.ENGAGEMENT_TYPES
+    }
+    return jsonify(schema)
 
 @api_bp.route('/course/<id>/save_alignment_table', methods=['POST'])
 def save_alignment_table(id):

@@ -1,16 +1,13 @@
 document.addEventListener('DOMContentLoaded', function () {
-    const saveButton = document.getElementById('save-topic-plan');
     const topicPlanContainer = document.getElementById('topic-plan-container');
 
-    // In-memory store for the topic plan data
     let topicPlanData = {};
     let accordionStates = {};
+    let engagementSchema = {};
     const courseMap = window.courseMap;
     const initialTopicPlan = window.initialTopicPlan;
 
-    // Function to render the topic plan from the data
     function renderTopicPlan() {
-        // Save current accordion states
         const currentTopics = topicPlanContainer.querySelectorAll('[data-topic-id]');
         currentTopics.forEach(topicEl => {
             const topicId = topicEl.dataset.topicId;
@@ -68,7 +65,6 @@ document.addEventListener('DOMContentLoaded', function () {
             `;
             topicPlanContainer.appendChild(topicEl);
 
-            // Restore accordion state
             const content = topicEl.querySelector('.accordion-content');
             const icon = topicEl.querySelector('.accordion-icon');
             if (accordionStates[topic.id]) {
@@ -87,23 +83,16 @@ document.addEventListener('DOMContentLoaded', function () {
                     const fromTopicId = evt.from.closest('[data-topic-id]').dataset.topicId;
                     const engagementId = itemEl.dataset.engagementId;
 
-                    // Find the engagement
                     const engagement = topicPlanData[fromTopicId].find(eng => eng.id === engagementId);
-
-                    // Remove from old topic
                     topicPlanData[fromTopicId] = topicPlanData[fromTopicId].filter(eng => eng.id !== engagementId);
-
-                    // Add to new topic at the correct position
                     const newIndex = evt.newDraggableIndex;
                     topicPlanData[toTopicId].splice(newIndex, 0, engagement);
-
                     saveTopicPlan();
                 }
             });
         });
     }
 
-    // Function to initialize the topic plan data
     function initializeData(courseMap, topicPlan) {
         const newTopicPlanData = {};
         courseMap.forEach(topic => {
@@ -116,16 +105,12 @@ document.addEventListener('DOMContentLoaded', function () {
         const courseId = window.location.pathname.split('/')[2];
         fetch(`/course/${courseId}/topic-plan`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(topicPlanData),
         })
         .then(response => response.json())
         .then(data => {
-            if (!data.success) {
-                alert('Error saving topic plan: ' + data.message);
-            }
+            if (!data.success) alert('Error saving topic plan: ' + data.message);
         })
         .catch(error => {
             console.error('Error:', error);
@@ -133,13 +118,48 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    if (saveButton) {
-        saveButton.remove();
-    }
-
     const engagementModal = document.getElementById('engagement-modal');
     const engagementForm = document.getElementById('engagement-form');
     const cancelEngagementButton = document.getElementById('cancel-engagement');
+
+    function generateFormField(id, config, value = '') {
+        const { type, label, required, options } = config;
+        let fieldHtml = `<div class="mt-4">
+            <label for="engagement-${id}" class="block text-sm font-medium text-gray-700">${label}</label>`;
+
+        switch (type) {
+            case 'textarea':
+                fieldHtml += `<textarea id="engagement-${id}" name="${id}" rows="3" class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" ${required ? 'required' : ''}>${value}</textarea>`;
+                break;
+            case 'select':
+                fieldHtml += `<select id="engagement-${id}" name="${id}" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                    ${options.map(opt => `<option ${opt === value ? 'selected' : ''}>${opt}</option>`).join('')}
+                </select>`;
+                break;
+            default: // text, number, etc.
+                fieldHtml += `<input type="${type}" id="engagement-${id}" name="${id}" value="${value}" class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" ${required ? 'required' : ''}>`;
+        }
+        fieldHtml += `</div>`;
+        return fieldHtml;
+    }
+
+    function populateEngagementForm(engagementType, engagementData = {}) {
+        const formFieldsContainer = document.getElementById('engagement-form-fields');
+        formFieldsContainer.innerHTML = '';
+
+        // Add common properties
+        engagementSchema.common_properties.forEach(prop => {
+            formFieldsContainer.innerHTML += generateFormField(prop.id, prop.config, engagementData[prop.id]);
+        });
+
+        // Add type-specific properties
+        const typeSchema = engagementSchema.engagement_types[engagementType];
+        if (typeSchema && typeSchema.properties) {
+            for (const prop in typeSchema.properties) {
+                formFieldsContainer.innerHTML += generateFormField(prop, typeSchema.properties[prop], engagementData[prop]);
+            }
+        }
+    }
 
     function openEngagementModal(topicId, engagement = null) {
         engagementForm.reset();
@@ -147,16 +167,16 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('engagement-id').value = engagement ? engagement.id : '';
         document.getElementById('modal-title').textContent = engagement ? 'Edit Engagement' : 'Add Engagement';
 
+        const typeSelect = document.getElementById('engagement-type');
+        typeSelect.innerHTML = Object.keys(engagementSchema.engagement_types).map(type => `<option ${type === (engagement && engagement.type) ? 'selected' : ''}>${type}</option>`).join('');
+
         if (engagement) {
-            document.getElementById('engagement-name').value = engagement.name;
-            document.getElementById('engagement-type').value = engagement.type;
-            document.getElementById('engagement-description').value = engagement.description;
-            document.getElementById('engagement-resources').value = engagement.resources;
-            document.getElementById('engagement-responsibility').value = engagement.responsibility;
-            document.getElementById('engagement-phase').value = engagement.phase;
+            typeSelect.value = engagement.type;
+            populateEngagementForm(engagement.type, engagement);
+        } else {
+            populateEngagementForm(typeSelect.value);
         }
 
-        // Populate TLOs
         const tlosContainer = document.getElementById('engagement-tlos');
         tlosContainer.innerHTML = '';
         const topicIndex = courseMap.findIndex(t => t.id === topicId);
@@ -173,7 +193,6 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
 
-        updateVolumeMetricInput();
         engagementModal.classList.remove('hidden');
     }
 
@@ -181,26 +200,13 @@ document.addEventListener('DOMContentLoaded', function () {
         engagementModal.classList.add('hidden');
     }
 
-    function updateVolumeMetricInput() {
-        const type = document.getElementById('engagement-type').value;
-        const container = document.getElementById('volume-metric-container');
-        let inputHTML = '';
-        switch (type) {
-            case 'Inline Text':
-            case 'Readings':
-                inputHTML = '<label for="word-count" class="block text-sm font-medium text-gray-700">Word Count</label><input type="number" id="word-count" class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">';
-                break;
-            case 'Videos':
-                inputHTML = '<label for="duration" class="block text-sm font-medium text-gray-700">Duration (minutes)</label><input type="number" id="duration" class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">';
-                break;
-            case 'DX Interactives':
-                inputHTML = '<label for="screens" class="block text-sm font-medium text-gray-700">Number of Screens/Slides</label><input type="number" id="screens" class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">';
-                break;
+    document.getElementById('engagement-type').addEventListener('change', (e) => {
+        const engagementId = document.getElementById('engagement-id').value;
+        if (!engagementId) { // Only repopulate for new engagements
+            populateEngagementForm(e.target.value);
         }
-        container.innerHTML = inputHTML;
-    }
+    });
 
-    document.getElementById('engagement-type').addEventListener('change', updateVolumeMetricInput);
     cancelEngagementButton.addEventListener('click', closeEngagementModal);
 
     engagementForm.addEventListener('submit', function (e) {
@@ -208,22 +214,14 @@ document.addEventListener('DOMContentLoaded', function () {
         const topicId = document.getElementById('engagement-topic-id').value;
         const engagementId = document.getElementById('engagement-id').value;
         const alignedTlos = Array.from(document.querySelectorAll('#engagement-tlos input:checked')).map(el => el.value);
-
+        
+        const formData = new FormData(engagementForm);
         const engagementData = {
             id: engagementId || `eng-${Date.now()}`,
-            name: document.getElementById('engagement-name').value,
-            type: document.getElementById('engagement-type').value,
-            description: document.getElementById('engagement-description').value,
-            resources: document.getElementById('engagement-resources').value,
-            responsibility: document.getElementById('engagement-responsibility').value,
-            phase: document.getElementById('engagement-phase').value,
-            aligned_tlos: alignedTlos,
-            volume: {}
+            aligned_tlos: alignedTlos
         };
-        
-        const volumeInput = document.querySelector('#volume-metric-container input');
-        if (volumeInput) {
-            engagementData.volume[volumeInput.id] = volumeInput.value;
+        for (let [key, value] of formData.entries()) {
+            engagementData[key] = value;
         }
 
         if (engagementId) {
@@ -280,7 +278,13 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Initial render
-    initializeData(courseMap, initialTopicPlan);
-    renderTopicPlan();
+    // Fetch schema and initialize
+    fetch('/api/engagement-schema')
+        .then(response => response.json())
+        .then(schema => {
+            engagementSchema = schema;
+            initializeData(courseMap, initialTopicPlan);
+            renderTopicPlan();
+        })
+        .catch(error => console.error('Error fetching engagement schema:', error));
 });

@@ -51,54 +51,19 @@
                     <input type="hidden" id="engagement-topic-id">
                     <input type="hidden" id="engagement-id">
                     <div class="mt-4">
-                        <label for="engagement-name" class="block text-sm font-medium text-gray-700">Name</label>
-                        <input type="text" name="engagement-name" id="engagement-name" class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
-                    </div>
-                    <div class="mt-4">
                         <label for="engagement-type" class="block text-sm font-medium text-gray-700">Type</label>
-                        <select id="engagement-type" name="engagement-type" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
-                            <option>Inline Text</option>
-                            <option>Graphics</option>
-                            <option>Readings</option>
-                            <option>DX Interactives</option>
-                            <option>Videos</option>
-                            <option>LMS Tasks</option>
+                        <select id="engagement-type" name="type" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                            <!-- Options will be populated by JS -->
                         </select>
                     </div>
-                    <div class="mt-4">
-                        <label for="engagement-description" class="block text-sm font-medium text-gray-700">Description</label>
-                        <textarea id="engagement-description" name="engagement-description" rows="3" class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"></textarea>
-                    </div>
-                    <div class="mt-4">
-                        <label for="engagement-resources" class="block text-sm font-medium text-gray-700">Resources</label>
-                        <input type="text" name="engagement-resources" id="engagement-resources" class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
-                    </div>
-                    <div class="mt-4">
-                        <label for="engagement-responsibility" class="block text-sm font-medium text-gray-700">Responsibility</label>
-                        <input type="text" name="engagement-responsibility" id="engagement-responsibility" class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                    <div id="engagement-form-fields">
+                        <!-- Dynamic fields will be inserted here -->
                     </div>
                     <div class="mt-4">
                         <label class="block text-sm font-medium text-gray-700">Aligned TLOs</label>
                         <div id="engagement-tlos" class="mt-2 space-y-2">
                             <!-- TLO checkboxes will be inserted here -->
                         </div>
-                    </div>
-                    <div class="mt-4">
-                        <label for="engagement-phase" class="block text-sm font-medium text-gray-700">9s Phase</label>
-                        <select id="engagement-phase" name="engagement-phase" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
-                            <option>Stimulate</option>
-                            <option>Settle</option>
-                            <option>Situate</option>
-                            <option>Share</option>
-                            <option>Scaffold</option>
-                            <option>Sharpen</option>
-                            <option>Steer</option>
-                            <option>Survey</option>
-                            <option>Strengthen</option>
-                        </select>
-                    </div>
-                    <div id="volume-metric-container" class="mt-4">
-                        <!-- Volume metric input will be inserted here -->
                     </div>
                 </div>
                 <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
