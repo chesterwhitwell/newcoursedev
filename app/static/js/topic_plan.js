@@ -4,8 +4,8 @@ document.addEventListener('DOMContentLoaded', function () {
     let topicPlanData = {};
     let accordionStates = {};
     let engagementSchema = {};
-    const courseMap = window.courseMap;
-    const initialTopicPlan = window.initialTopicPlan;
+    const courseMap = JSON.parse(topicPlanContainer.dataset.courseMap || '[]');
+    const initialTopicPlan = JSON.parse(topicPlanContainer.dataset.initialTopicPlan || '{}');
 
     function renderTopicPlan() {
         const currentTopics = topicPlanContainer.querySelectorAll('[data-topic-id]');

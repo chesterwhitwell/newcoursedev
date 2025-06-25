@@ -22,7 +22,7 @@
     <a href="{{ url_for('course.topic_plan', id=course.id) }}" class="ml-4 text-blue-600 underline font-semibold">Topic Plan</a>
 </div>
 
-<div id="topic-plan-container">
+<div id="topic-plan-container" data-course-map='{{ course_map | tojson }}' data-initial-topic-plan='{{ topic_plan | tojson }}'>
     <!-- Topics and engagements will be rendered here -->
 </div>
 
@@ -33,10 +33,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.14.0/Sortable.min.js"></script>
-<script>
-    window.courseMap = {{ course_map | tojson | safe }};
-    window.initialTopicPlan = {{ topic_plan | tojson | safe }};
-</script>
 <script src="{{ url_for('static', filename='js/topic_plan.js') }}"></script>
 
 <!-- Engagement Modal -->

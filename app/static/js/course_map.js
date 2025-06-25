@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     if (container) {
-        // courseMapData is now defined in a script tag in the HTML
+        const courseMapData = JSON.parse(container.dataset.courseMap || '[]');
         let courseMap = courseMapData || [];
 
         new Sortable(container, {
