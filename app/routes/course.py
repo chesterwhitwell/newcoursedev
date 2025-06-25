@@ -2,7 +2,7 @@ import os
 import json
 import uuid
 from datetime import datetime
-from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
+from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, jsonify, Response
 
 course_bp = Blueprint('course', __name__)
 
@@ -184,3 +184,68 @@ def topic_plan(id):
         topic_plan_data = migrated_topic_plan
 
     return render_template('topic_plan.html', course=meta, course_map=course_map_data, topic_plan=topic_plan_data)
+
+@course_bp.route('/course/<id>/alignment/download/<format>')
+def download_alignment(id, format):
+    courses_dir = current_app.config['COURSES_DIR']
+    alignment_path = os.path.join(courses_dir, id, 'alignment.json')
+
+    if not os.path.exists(alignment_path):
+        flash('Alignment table not found.', 'error')
+        return redirect(url_for('course.course_alignment', id=id))
+
+    with open(alignment_path, 'r') as f:
+        alignment_data = json.load(f)
+
+    if format == 'json':
+        return jsonify(alignment_data)
+    elif format == 'md':
+        md_content = "# Alignment Table\n\n"
+        md_content += "| Learning Outcome | Skills/Knowledge | Industry Evidence |\n"
+        md_content += "|---|---|---|\n"
+        for item in alignment_data:
+            skills = "<br>".join(f"- {s}" for s in item['skills_knowledge'])
+            evidence = "<br>".join(f"- {e}" for e in item['industry_evidence'])
+            md_content += f"| {item['learning_outcome']} | {skills} | {evidence} |\n"
+        
+        return Response(
+            md_content,
+            mimetype="text/markdown",
+            headers={"Content-disposition": "attachment; filename=alignment.md"}
+        )
+    else:
+        flash('Invalid format.', 'error')
+        return redirect(url_for('course.course_alignment', id=id))
+
+@course_bp.route('/course/<id>/course-map/download/<format>')
+def download_course_map(id, format):
+    courses_dir = current_app.config['COURSES_DIR']
+    course_map_path = os.path.join(courses_dir, id, 'course_map.json')
+
+    if not os.path.exists(course_map_path):
+        flash('Course map not found.', 'error')
+        return redirect(url_for('course.course_map', id=id))
+
+    with open(course_map_path, 'r') as f:
+        course_map_data = json.load(f)
+
+    if format == 'json':
+        return jsonify(course_map_data)
+    elif format == 'md':
+        md_content = "# Course Map\n\n"
+        for i, topic in enumerate(course_map_data):
+            md_content += f"## Topic {i+1}: {topic['title']}\n\n"
+            md_content += f"**Description:** {topic['description']}\n\n"
+            md_content += "**Topic Learning Outcomes:**\n"
+            for j, lo in enumerate(topic['learning_outcomes']):
+                md_content += f"- **{i+1}.{j+1}** {lo['tlo']} ({', '.join(lo['aligned_los'])})\n"
+            md_content += "\n"
+
+        return Response(
+            md_content,
+            mimetype="text/markdown",
+            headers={"Content-disposition": "attachment; filename=course_map.md"}
+        )
+    else:
+        flash('Invalid format.', 'error')
+        return redirect(url_for('course.course_map', id=id))

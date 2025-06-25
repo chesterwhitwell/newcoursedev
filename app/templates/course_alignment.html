@@ -22,7 +22,13 @@
     <a href="{{ url_for('course.topic_plan', id=course.id) }}" class="ml-4 text-gray-600 hover:underline">Topic Plan</a>
 </div>
 
-<div class="flex justify-end mb-4">
+<div class="flex justify-end mb-4 space-x-2">
+    <a href="{{ url_for('course.download_alignment', id=course.id, format='json') }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+        Download as JSON
+    </a>
+    <a href="{{ url_for('course.download_alignment', id=course.id, format='md') }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+        Download as Markdown
+    </a>
     <form id="generate-form" action="{{ url_for('api.generate_alignment', id=course.id) }}" method="POST">
         <button type="submit" id="generate-button" class="{% if alignment_data %}bg-gray-400 hover:bg-gray-500{% else %}bg-green-500 hover:bg-green-700{% endif %} text-white font-bold py-2 px-4 rounded">
             Generate Alignment Table with AI
