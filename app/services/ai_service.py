@@ -4,14 +4,6 @@ from app.config import Config
 from pydantic import BaseModel
 from typing import List, Dict
 
-class Alignment(BaseModel):
-    learning_outcome: str
-    skills_knowledge: List[str]
-    industry_evidence: List[str]
-
-class AlignmentResponse(BaseModel):
-    learning_outcomes: List[Alignment]
-
 class Topic(BaseModel):
     title: str
     description: str
@@ -42,6 +34,28 @@ course_map_schema = {
     }
 }
 
+alignment_schema = {
+    "name": "alignment_response",
+    "schema": {
+        "type": "object",
+        "properties": {
+            "learning_outcomes": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "learning_outcome": {"type": "string"},
+                        "skills_knowledge": {"type": "array", "items": {"type": "string"}},
+                        "industry_evidence": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["learning_outcome", "skills_knowledge", "industry_evidence"]
+                }
+            }
+        },
+        "required": ["learning_outcomes"]
+    }
+}
+
 class AIService:
     @staticmethod
     def get_prompt(prompt_name):
@@ -52,17 +66,19 @@ class AIService:
     @staticmethod
     def generate_alignment_data(description):
         prompt = AIService.get_prompt('alignment_prompt.txt')
-        response = Config.client.responses.parse(
+        
+        response = Config.client.chat.completions.create(
             model="gpt-4o-2024-08-06",
-            input=[
+            messages=[
                 {"role": "system", "content": prompt},
                 {"role": "user", "content": description}
             ],
-            text_format=AlignmentResponse,
+            response_format={"type": "json_schema", "json_schema": alignment_schema},
             temperature=0.7,
         )
-        parsed_response = response.output_parsed
-        return [alignment.dict() for alignment in parsed_response.learning_outcomes]
+        
+        alignment_data = json.loads(response.choices[0].message.content)
+        return alignment_data.get('learning_outcomes', [])
 
     @staticmethod
     def generate_course_map_data(description, alignment_table, num_topics):
@@ -77,7 +93,7 @@ class AIService:
                 {"role": "user", "content": full_prompt}
             ],
             response_format={"type": "json_schema", "json_schema": course_map_schema},
-            temperature=0.7,
+            temperature=0.9,
         )
         
         course_map_data = json.loads(response.choices[0].message.content)
