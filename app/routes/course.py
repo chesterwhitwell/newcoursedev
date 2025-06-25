@@ -2,11 +2,9 @@ import os
 import json
 import uuid
 from datetime import datetime
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
 
 course_bp = Blueprint('course', __name__)
-
-COURSES_DIR = "courses"
 
 @course_bp.route('/create', methods=['GET', 'POST'])
 def create_course():
@@ -19,7 +17,8 @@ def create_course():
             return redirect(url_for('course.create_course'))
 
         course_id = str(uuid.uuid4())
-        course_dir = os.path.join(COURSES_DIR, course_id)
+        courses_dir = current_app.config['COURSES_DIR']
+        course_dir = os.path.join(courses_dir, course_id)
         os.makedirs(course_dir, exist_ok=True)
 
         meta = {
@@ -39,7 +38,8 @@ def create_course():
 
 @course_bp.route('/course/<id>/description', methods=['GET', 'POST'])
 def course_description(id):
-    meta_path = os.path.join(COURSES_DIR, id, 'course_meta.json')
+    courses_dir = current_app.config['COURSES_DIR']
+    meta_path = os.path.join(courses_dir, id, 'course_meta.json')
     if not os.path.exists(meta_path):
         flash('Course not found.', 'error')
         return redirect(url_for('main.index'))
@@ -47,7 +47,7 @@ def course_description(id):
     with open(meta_path, 'r') as f:
         meta = json.load(f)
 
-    description_path = os.path.join(COURSES_DIR, id, 'description.md')
+    description_path = os.path.join(courses_dir, id, 'description.md')
     if request.method == 'POST':
         description = request.form['description']
         with open(description_path, 'w') as f:
@@ -64,7 +64,8 @@ def course_description(id):
 
 @course_bp.route('/course/<id>/alignment', methods=['GET', 'POST'])
 def course_alignment(id):
-    meta_path = os.path.join(COURSES_DIR, id, 'course_meta.json')
+    courses_dir = current_app.config['COURSES_DIR']
+    meta_path = os.path.join(courses_dir, id, 'course_meta.json')
     if not os.path.exists(meta_path):
         flash('Course not found.', 'error')
         return redirect(url_for('main.index'))
@@ -72,7 +73,7 @@ def course_alignment(id):
     with open(meta_path, 'r') as f:
         meta = json.load(f)
 
-    alignment_path = os.path.join(COURSES_DIR, id, 'alignment.json')
+    alignment_path = os.path.join(courses_dir, id, 'alignment.json')
 
     if request.method == 'POST':
         try:
@@ -93,7 +94,8 @@ def course_alignment(id):
 
 @course_bp.route('/course/<id>/assessment-plan')
 def assessment_plan(id):
-    meta_path = os.path.join(COURSES_DIR, id, 'course_meta.json')
+    courses_dir = current_app.config['COURSES_DIR']
+    meta_path = os.path.join(courses_dir, id, 'course_meta.json')
     if not os.path.exists(meta_path):
         flash('Course not found.', 'error')
         return redirect(url_for('main.index'))
@@ -101,16 +103,28 @@ def assessment_plan(id):
         meta = json.load(f)
     return render_template('placeholder.html', course=meta, page_title="Assessment Plan")
 
-@course_bp.route('/course/<id>/course-map')
+@course_bp.route('/course/<id>/course-map', methods=['GET', 'POST'])
 def course_map(id):
-    meta_path = os.path.join(COURSES_DIR, id, 'course_meta.json')
+    courses_dir = current_app.config['COURSES_DIR']
+    meta_path = os.path.join(courses_dir, id, 'course_meta.json')
     if not os.path.exists(meta_path):
         flash('Course not found.', 'error')
         return redirect(url_for('main.index'))
     with open(meta_path, 'r') as f:
         meta = json.load(f)
     
-    course_map_path = os.path.join(COURSES_DIR, id, 'course_map.json')
+    course_map_path = os.path.join(courses_dir, id, 'course_map.json')
+
+    if request.method == 'POST':
+        try:
+            course_map_data = json.loads(request.form['course_map_data'])
+            with open(course_map_path, 'w') as f:
+                json.dump(course_map_data, f, indent=2)
+            flash('Course map order saved successfully!', 'success')
+        except (json.JSONDecodeError, KeyError) as e:
+            flash(f'Error saving course map: {e}', 'error')
+        return redirect(url_for('course.course_map', id=id))
+
     course_map_data = []
     if os.path.exists(course_map_path):
         with open(course_map_path, 'r') as f:
@@ -118,12 +132,55 @@ def course_map(id):
 
     return render_template('course_map.html', course=meta, course_map=course_map_data)
 
-@course_bp.route('/course/<id>/topic-plan')
+@course_bp.route('/course/<id>/topic-plan', methods=['GET', 'POST'])
 def topic_plan(id):
-    meta_path = os.path.join(COURSES_DIR, id, 'course_meta.json')
+    courses_dir = current_app.config['COURSES_DIR']
+    meta_path = os.path.join(courses_dir, id, 'course_meta.json')
     if not os.path.exists(meta_path):
         flash('Course not found.', 'error')
         return redirect(url_for('main.index'))
+
     with open(meta_path, 'r') as f:
         meta = json.load(f)
-    return render_template('placeholder.html', course=meta, page_title="Topic Plan")
+
+    course_map_path = os.path.join(courses_dir, id, 'course_map.json')
+    topic_plan_path = os.path.join(courses_dir, id, 'topic_plan.json')
+
+    if request.method == 'POST':
+        try:
+            topic_plan_data = request.get_json()
+            with open(topic_plan_path, 'w') as f:
+                json.dump(topic_plan_data, f, indent=2)
+            return {"success": True}
+        except Exception as e:
+            return {"success": False, "message": str(e)}, 500
+
+    course_map_data = []
+    if os.path.exists(course_map_path):
+        with open(course_map_path, 'r') as f:
+            course_map_data = json.load(f)
+
+    topic_plan_data = {}
+    if os.path.exists(topic_plan_path):
+        with open(topic_plan_path, 'r') as f:
+            topic_plan_data = json.load(f)
+
+    # Data migration logic
+    if course_map_data and 'id' not in course_map_data[0]:
+        migrated_topic_plan = {}
+        for i, topic in enumerate(course_map_data):
+            topic_id = str(uuid.uuid4())
+            old_key = f'topic-{i}'
+            if old_key in topic_plan_data:
+                migrated_topic_plan[topic_id] = topic_plan_data[old_key]
+            topic['id'] = topic_id
+        
+        with open(course_map_path, 'w') as f:
+            json.dump(course_map_data, f, indent=2)
+        
+        with open(topic_plan_path, 'w') as f:
+            json.dump(migrated_topic_plan, f, indent=2)
+        
+        topic_plan_data = migrated_topic_plan
+
+    return render_template('topic_plan.html', course=meta, course_map=course_map_data, topic_plan=topic_plan_data)

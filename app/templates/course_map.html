@@ -36,20 +36,27 @@
     </form>
 </div>
 
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-    {% for topic in course_map %}
-    <div class="bg-white shadow-md rounded-lg p-6">
-        <h3 class="text-xl font-semibold mb-2">{{ topic.title }}</h3>
-        <p class="text-gray-700 mb-4">{{ topic.description }}</p>
-        <h4 class="font-semibold mb-2">Topic Learning Outcomes:</h4>
-        <ul class="list-disc list-inside text-gray-600">
-            {% for tlo, aligned_los in topic.learning_outcomes.items() %}
-            <li>{{ tlo }} (aligns with: {{ aligned_los | join(', ') }})</li>
-            {% endfor %}
-        </ul>
-    </div>
-    {% else %}
-    <p class="text-center col-span-full">No course map found. Generate one using the button above.</p>
-    {% endfor %}
+<form id="course-map-form" action="{{ url_for('api.save_course_map', id=course.id) }}" method="POST">
+    <div id="course-map-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-course-map='{{ course_map | tojson }}'>
+        {% for topic in course_map %}
+{% set topic_loop = loop %}
+<div class="bg-white shadow-md rounded-lg p-6" data-id="{{ topic.id }}">
+    <h3 class="text-xl font-semibold mb-2" contenteditable="true">Topic <span class="topic-number">{{ topic_loop.index }}</span>: {{ topic.title }}</h3>
+    <p class="text-gray-700 mb-4" contenteditable="true">{{ topic.description }}</p>
+    <h4 class="font-semibold mb-2">Topic Learning Outcomes:</h4>
+    <ul class="list-disc list-inside text-gray-600 hanging-indent" contenteditable="true">
+        {% for lo in topic.learning_outcomes %}
+        <li><strong>{{ topic_loop.index }}.{{ loop.index }}</strong> {{ lo.tlo }} ({{ lo.aligned_los | join(', ') }})</li>
+        {% endfor %}
+    </ul>
 </div>
+        {% else %}
+        <p class="text-center col-span-full">No course map found. Generate one using the button above.</p>
+        {% endfor %}
+    </div>
+    <textarea name="course_map_data" id="course_map_data" style="display:none;"></textarea>
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.14.0/Sortable.min.js"></script>
+<script src="{{ url_for('static', filename='js/course_map.js') }}"></script>
 {% endblock %}

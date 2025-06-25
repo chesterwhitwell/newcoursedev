@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }} - Topic Plan{% endblock %}
+
+{% block breadcrumbs %}
+    <a href="/" class="text-blue-600 hover:underline">Home</a>
+    <span class="mx-2 text-gray-500">/</span>
+    <a href="{{ url_for('course.course_description', id=course.id) }}" class="text-blue-600 hover:underline">{{ course.title }}</a>
+    <span class="mx-2 text-gray-500">/</span>
+    <span class="text-gray-500">Topic Plan</span>
+{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-semibold mb-2">{{ course.title }}</h1>
+<p class="text-gray-600 mb-6">Course Code: {{ course.code }}</p>
+
+<div class="mb-6">
+    <a href="{{ url_for('course.course_description', id=course.id) }}" class="text-gray-600 hover:underline">Description</a>
+    <a href="{{ url_for('course.course_alignment', id=course.id) }}" class="ml-4 text-gray-600 hover:underline">Alignment Table</a>
+    <a href="{{ url_for('course.assessment_plan', id=course.id) }}" class="ml-4 text-gray-600 hover:underline">Assessment Plan</a>
+    <a href="{{ url_for('course.course_map', id=course.id) }}" class="ml-4 text-gray-600 hover:underline">Course Map</a>
+    <a href="{{ url_for('course.topic_plan', id=course.id) }}" class="ml-4 text-blue-600 underline font-semibold">Topic Plan</a>
+</div>
+
+<div id="topic-plan-container" data-course-map='{{ course_map | tojson }}' data-initial-topic-plan='{{ topic_plan | tojson }}'>
+    <!-- Topics and engagements will be rendered here -->
+</div>
+
+<div class="flex justify-end mt-6">
+    <button id="save-topic-plan" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+        Save Topic Plan
+    </button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.14.0/Sortable.min.js"></script>
+<script src="{{ url_for('static', filename='js/topic_plan.js') }}"></script>
+
+<!-- Engagement Modal -->
+<div id="engagement-modal" class="fixed z-10 inset-0 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <form id="engagement-form">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">Add Engagement</h3>
+                    <input type="hidden" id="engagement-topic-id">
+                    <input type="hidden" id="engagement-id">
+                    <div class="mt-4">
+                        <label for="engagement-type" class="block text-sm font-medium text-gray-700">Type</label>
+                        <select id="engagement-type" name="type" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                            <!-- Options will be populated by JS -->
+                        </select>
+                    </div>
+                    <div id="engagement-form-fields">
+                        <!-- Dynamic fields will be inserted here -->
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700">Aligned TLOs</label>
+                        <div id="engagement-tlos" class="mt-2 space-y-2">
+                            <!-- TLO checkboxes will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm">Save</button>
+                    <button type="button" id="cancel-engagement" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
