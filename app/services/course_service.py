@@ -1,5 +1,6 @@
 import os
 import json
+import shutil
 from app.config import Config
 
 class CourseService:
@@ -48,3 +49,9 @@ class CourseService:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'w') as f:
             json.dump(data, f, indent=2)
+
+    @staticmethod
+    def delete_course(course_id):
+        course_path = CourseService.get_course_path(course_id)
+        if os.path.exists(course_path):
+            shutil.rmtree(course_path)

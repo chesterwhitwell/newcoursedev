@@ -3,6 +3,7 @@ import json
 import uuid
 from datetime import datetime
 from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, jsonify, Response
+from app.services.course_service import CourseService
 
 course_bp = Blueprint('course', __name__)
 
@@ -216,6 +217,16 @@ def download_alignment(id, format):
     else:
         flash('Invalid format.', 'error')
         return redirect(url_for('course.course_alignment', id=id))
+
+@course_bp.route('/course/<id>/delete', methods=['POST'])
+def delete_course(id):
+    try:
+        CourseService.delete_course(id)
+        flash('Course deleted successfully!', 'success')
+        return jsonify({'success': True, 'redirect_url': url_for('main.index')})
+    except Exception as e:
+        flash(f'Error deleting course: {e}', 'error')
+        return jsonify({'success': False, 'message': str(e)}), 500
 
 @course_bp.route('/course/<id>/course-map/download/<format>')
 def download_course_map(id, format):
