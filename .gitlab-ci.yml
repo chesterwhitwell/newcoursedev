@@ -1,0 +1,35 @@
+image: docker:latest
+
+services:
+  - docker:dind
+
+variables:
+  DOCKER_TLS_CERTDIR: ""  # disable TLS verification
+  IMAGE_NAME: chesterwhitwell/newcoursedev  # your Docker Hub repo
+
+stages:
+  - build
+  - push
+
+# Build the Docker image
+build_image:
+  stage: build
+  tags:
+    - unraid
+  script:
+    - docker build -t $IMAGE_NAME:$CI_COMMIT_SHORT_SHA .
+  only:
+    - main
+
+# Push the Docker image
+push_image:
+  stage: push
+  tags:
+    - unraid
+  script:
+    - echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+    - docker tag $IMAGE_NAME:$CI_COMMIT_SHORT_SHA $IMAGE_NAME:latest
+    - docker push $IMAGE_NAME:$CI_COMMIT_SHORT_SHA
+    - docker push $IMAGE_NAME:latest
+  only:
+    - main
