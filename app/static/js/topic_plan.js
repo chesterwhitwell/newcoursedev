@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             </div>
                         </div>
                         <div class="mt-4" id="engagement-${id}-preview">
-                            ${value ? (value.includes('youtube.com') || value.includes('youtu.be') ? `<iframe width="560" height="315" src="https://www.youtube.com/embed/${getYoutubeVideoId(value)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>` : `<video controls src="${value}" class="max-w-xs rounded"></video>`) : ''}
+                            ${value ? (value.includes('youtube.com') || value.includes('youtu.be') ? `<div class="aspect-ratio-16-9"><iframe src="https://www.youtube.com/embed/${getYoutubeVideoId(value)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>` : `<video controls src="${value}" class="max-w-xs rounded"></video>`) : ''}
                         </div>
                         <input type="file" id="engagement-${id}-file-input" style="display: none;" accept="video/*">
                     </div>
@@ -238,33 +238,39 @@ document.addEventListener('DOMContentLoaded', function () {
             editor.destroy();
             editor = null;
         }
-
-        // Add common properties
-        engagementSchema.common_properties.forEach(prop => {
-            formFieldsContainer.innerHTML += generateFormField(prop.id, prop.config, engagementData[prop.id]);
-        });
-
-        const descriptionConfig = engagementSchema.common_properties.find(p => p.id === 'description');
-        if (descriptionConfig && descriptionConfig.config.type === 'wysiwyg') {
-            setTimeout(() => {
-                editor = new toastui.Editor({
-                    el: document.querySelector('#engagement-description-editor'),
-                    height: '300px',
-                    initialEditType: 'wysiwyg',
-                    previewStyle: 'vertical',
-                    initialValue: engagementData.description || ''
-                });
-            }, 0);
-        }
-
-        // Add type-specific properties
-        const typeSchema = engagementSchema.engagement_types[engagementType];
-        if (typeSchema && typeSchema.properties) {
-            for (const prop in typeSchema.properties) {
-                formFieldsContainer.innerHTML += generateFormField(prop, typeSchema.properties[prop], engagementData[prop]);
+    
+        const commonFields = () => {
+            engagementSchema.common_properties.forEach(prop => {
+                formFieldsContainer.innerHTML += generateFormField(prop.id, prop.config, engagementData[prop.id]);
+            });
+    
+            const descriptionConfig = engagementSchema.common_properties.find(p => p.id === 'description');
+            if (descriptionConfig && descriptionConfig.config.type === 'wysiwyg') {
+                setTimeout(() => {
+                    editor = new toastui.Editor({
+                        el: document.querySelector('#engagement-description-editor'),
+                        height: '300px',
+                        initialEditType: 'wysiwyg',
+                        previewStyle: 'vertical',
+                        initialValue: engagementData.description || ''
+                    });
+                }, 0);
             }
-        }
+        };
+    
+        const typeSpecificFields = () => {
+            const typeSchema = engagementSchema.engagement_types[engagementType];
+            if (typeSchema && typeSchema.properties) {
+                for (const prop in typeSchema.properties) {
+                    formFieldsContainer.innerHTML += generateFormField(prop, typeSchema.properties[prop], engagementData[prop]);
+                }
+            }
+        };
+    
+        typeSpecificFields();
+        commonFields();
     }
+    
 
     function openEngagementModal(topicId, engagement = null) {
         engagementForm.reset();
@@ -417,7 +423,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const targetId = youtubeInput.dataset.targetId;
             const url = youtubeInput.value;
             document.getElementById(`${targetId}-input`).value = url;
-            document.getElementById(`${targetId}-preview`).innerHTML = `<iframe width="560" height="315" src="https://www.youtube.com/embed/${getYoutubeVideoId(url)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            document.getElementById(`${targetId}-preview`).innerHTML = `<div class="aspect-ratio-16-9"><iframe src="https://www.youtube.com/embed/${getYoutubeVideoId(url)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
         }
     });
 
