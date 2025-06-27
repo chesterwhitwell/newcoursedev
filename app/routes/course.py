@@ -1,6 +1,7 @@
 import os
 import json
 import uuid
+import re
 from datetime import datetime
 from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, jsonify, Response
 from app.services.course_service import CourseService
@@ -218,6 +219,56 @@ def download_alignment(id, format):
         flash('Invalid format.', 'error')
         return redirect(url_for('course.course_alignment', id=id))
 
+@course_bp.route('/course/<id>/alignment/import', methods=['POST'])
+def import_alignment(id):
+    courses_dir = current_app.config['COURSES_DIR']
+    alignment_path = os.path.join(courses_dir, id, 'alignment.json')
+    
+    if 'file' not in request.files:
+        flash('No file part', 'error')
+        return redirect(url_for('course.course_alignment', id=id))
+    
+    file = request.files['file']
+    if file.filename == '':
+        flash('No selected file', 'error')
+        return redirect(url_for('course.course_alignment', id=id))
+
+    try:
+        if file.filename.endswith('.json'):
+            alignment_data = json.load(file)
+        elif file.filename.endswith('.md'):
+            content = file.read().decode('utf-8')
+            alignment_data = parse_alignment_md(content)
+        else:
+            flash('Invalid file type', 'error')
+            return redirect(url_for('course.course_alignment', id=id))
+
+        with open(alignment_path, 'w') as f:
+            json.dump(alignment_data, f, indent=2)
+        flash('Alignment table imported successfully!', 'success')
+    except Exception as e:
+        flash(f'Error importing alignment table: {e}', 'error')
+
+    return redirect(url_for('course.course_alignment', id=id))
+
+def parse_alignment_md(content):
+    lines = content.split('\n')
+    data = []
+    # Skip header and separator
+    for line in lines[3:]:
+        if not line.strip() or line.startswith('|--'):
+            continue
+        parts = [p.strip() for p in line.split('|')[1:-1]]
+        if len(parts) == 3:
+            skills = [s.strip('- ') for s in parts[1].split('<br>') if s.strip()]
+            evidence = [e.strip('- ') for e in parts[2].split('<br>') if e.strip()]
+            data.append({
+                "learning_outcome": parts[0],
+                "skills_knowledge": skills,
+                "industry_evidence": evidence
+            })
+    return data
+
 @course_bp.route('/course/<id>/delete', methods=['POST'])
 def delete_course(id):
     try:
@@ -260,3 +311,79 @@ def download_course_map(id, format):
     else:
         flash('Invalid format.', 'error')
         return redirect(url_for('course.course_map', id=id))
+
+@course_bp.route('/course/<id>/course-map/import', methods=['POST'])
+def import_course_map(id):
+    courses_dir = current_app.config['COURSES_DIR']
+    course_map_path = os.path.join(courses_dir, id, 'course_map.json')
+    
+    if 'file' not in request.files:
+        flash('No file part', 'error')
+        return redirect(url_for('course.course_map', id=id))
+    
+    file = request.files['file']
+    if file.filename == '':
+        flash('No selected file', 'error')
+        return redirect(url_for('course.course_map', id=id))
+
+    try:
+        if file.filename.endswith('.json'):
+            course_map_data = json.load(file)
+        elif file.filename.endswith('.md'):
+            content = file.read().decode('utf-8')
+            course_map_data = parse_course_map_md(content)
+        else:
+            flash('Invalid file type', 'error')
+            return redirect(url_for('course.course_map', id=id))
+
+        with open(course_map_path, 'w') as f:
+            json.dump(course_map_data, f, indent=2)
+        flash('Course map imported successfully!', 'success')
+    except Exception as e:
+        flash(f'Error importing course map: {e}', 'error')
+
+    return redirect(url_for('course.course_map', id=id))
+
+def parse_course_map_md(content):
+    topics = []
+    current_topic = None
+    
+    for line in content.split('\n'):
+        line = line.strip()
+        if not line:
+            continue
+        
+        topic_match = re.match(r'## Topic \d+: (.*)', line)
+        if topic_match:
+            if current_topic:
+                topics.append(current_topic)
+            current_topic = {
+                "id": str(uuid.uuid4()),
+                "title": topic_match.group(1).strip(),
+                "description": "",
+                "learning_outcomes": []
+            }
+            continue
+            
+        description_match = re.match(r'\*\*Description:\*\* (.*)', line)
+        if description_match and current_topic:
+            current_topic["description"] = description_match.group(1).strip()
+            continue
+            
+        tlo_match = re.match(r'- \*\*\d+\.\d+\*\* (.*) \((.*)\)', line)
+        if tlo_match and current_topic:
+            tlo = tlo_match.group(1).strip()
+            aligned_los = [lo.strip() for lo in tlo_match.group(2).split(',')]
+            current_topic["learning_outcomes"].append({"tlo": tlo, "aligned_los": aligned_los})
+            continue
+
+        tlo_match_no_aligned = re.match(r'- \*\*\d+\.\d+\*\* (.*)', line)
+        if tlo_match_no_aligned and current_topic:
+            tlo = tlo_match_no_aligned.group(1).strip()
+            current_topic["learning_outcomes"].append({"tlo": tlo, "aligned_los": []})
+            continue
+
+    if current_topic:
+        topics.append(current_topic)
+        
+    return topics
