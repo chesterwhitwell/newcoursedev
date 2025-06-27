@@ -4,31 +4,29 @@ services:
   - docker:dind
 
 variables:
-  DOCKER_TLS_CERTDIR: ""  # disable TLS verification
-  IMAGE_NAME: chesterwhitwell/newcoursedev  # your Docker Hub repo
+  DOCKER_TLS_CERTDIR: ""  # Disable TLS verification for Docker-in-Docker
+  IMAGE_NAME: chesterwhitwell/newcoursedev # Your Docker Hub repo
+  # It's good practice to specify the Docker driver
+  DOCKER_DRIVER: overlay2
 
 stages:
-  - build
-  - push
+  - build-and-push
 
-# Build the Docker image
-build_image:
-  stage: build
+build_and_push_image:
+  stage: build-and-push
   tags:
     - unraid
   script:
-    - docker build -t $IMAGE_NAME:$CI_COMMIT_SHORT_SHA .
-  only:
-    - main
-
-# Push the Docker image
-push_image:
-  stage: push
-  tags:
-    - unraid
-  script:
+    # Login to Docker Hub
     - echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+    
+    # Build the image and tag with the commit SHA
+    - docker build -t $IMAGE_NAME:$CI_COMMIT_SHORT_SHA .
+    
+    # Tag the image as 'latest'
     - docker tag $IMAGE_NAME:$CI_COMMIT_SHORT_SHA $IMAGE_NAME:latest
+    
+    # Push both tags
     - docker push $IMAGE_NAME:$CI_COMMIT_SHORT_SHA
     - docker push $IMAGE_NAME:latest
   only:
