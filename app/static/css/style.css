@@ -11,7 +11,7 @@ body {
 }
 
 .accordion-content.open {
-    max-height: 1000px; /* Adjust as needed */
+    max-height: 5000px; /* Adjust as needed */
     transition: max-height 0.25s ease-in;
 }
 

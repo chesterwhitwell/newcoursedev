@@ -1,3 +1,24 @@
 {% macro wysiwyg(id, name, value='') %}
     <div id="{{ id }}" data-name="{{ name }}">{{ value|safe }}</div>
 {% endmacro %}
+
+{% macro image_picker(id, name, value='') %}
+<div class="image-picker" id="{{ id }}">
+    <input type="hidden" name="{{ name }}" id="{{ id }}-input" value="{{ value }}">
+    <div class="flex items-center space-x-4">
+        <button type="button" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded" data-action="upload-image" data-target-id="{{ id }}">
+            Upload Image
+        </button>
+        <span class="text-gray-500">or</span>
+        <button type="button" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded" data-action="open-unsplash" data-target-id="{{ id }}">
+            Search Unsplash
+        </button>
+    </div>
+    <div class="mt-4" id="{{ id }}-preview">
+        {% if value %}
+        <img src="{{ value }}" class="max-w-xs max-h-48 rounded">
+        {% endif %}
+    </div>
+    <input type="file" id="{{ id }}-file-input" style="display: none;" accept="image/*">
+</div>
+{% endmacro %}

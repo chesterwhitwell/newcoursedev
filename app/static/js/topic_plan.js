@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         ${engagements.map(engagement => `
                             <div class="engagement-item p-2 border-b" data-engagement-id="${engagement.id}">
                                 <div class="flex justify-between items-center">
-                                    <span>${engagement.name}</span>
+                                    <h4 class="text-lg font-semibold">${engagement.name}</h4>
                                     <div class="flex items-center">
                                         <span class="text-gray-500 mr-4">${engagement.type}</span>
                                         <span class="text-gray-500 mr-4">TLOs: ${engagement.aligned_tlos.map(tlo => tloMap[tlo]).join(', ')}</span>
@@ -57,7 +57,10 @@ document.addEventListener('DOMContentLoaded', function () {
                                         </div>
                                     </div>
                                 </div>
-                                <div class="prose max-w-none mt-2">${marked.parse(engagement.description || '')}</div>
+                                <div class="flex mt-2">
+                                    ${engagement.type === 'Graphics' && engagement.image_url ? `<img src="${engagement.image_url}" class="max-w-xs rounded mr-4">` : ''}
+                                    <div class="prose max-w-none">${marked.parse(engagement.description || '')}</div>
+                                </div>
                             </div>
                         `).join('')}
                     </div>
@@ -125,6 +128,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const engagementModal = document.getElementById('engagement-modal');
     const engagementForm = document.getElementById('engagement-form');
     const cancelEngagementButton = document.getElementById('cancel-engagement');
+    const unsplashModal = document.getElementById('unsplash-modal');
+    const unsplashSearchInput = document.getElementById('unsplash-search-input');
+    const unsplashResultsContainer = document.getElementById('unsplash-results');
+    const cancelUnsplashButton = document.getElementById('cancel-unsplash');
+    let currentUnsplashTargetId = null;
 
     function generateFormField(id, config, value = '') {
         const { type, label, required, options } = config;
@@ -132,6 +140,26 @@ document.addEventListener('DOMContentLoaded', function () {
             <label for="engagement-${id}" class="block text-sm font-medium text-gray-700">${label}</label>`;
 
         switch (type) {
+            case 'image_picker':
+                fieldHtml += `
+                    <div class="image-picker" id="engagement-${id}-picker">
+                        <input type="hidden" name="${id}" id="engagement-${id}-input" value="${value}">
+                        <div class="flex items-center space-x-4">
+                            <button type="button" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded" data-action="upload-image" data-target-id="engagement-${id}">
+                                Upload Image
+                            </button>
+                            <span class="text-gray-500">or</span>
+                            <button type="button" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded" data-action="open-unsplash" data-target-id="engagement-${id}">
+                                Search Unsplash
+                            </button>
+                        </div>
+                        <div class="mt-4" id="engagement-${id}-preview">
+                            ${value ? `<img src="${value}" class="max-w-xs max-h-48 rounded">` : ''}
+                        </div>
+                        <input type="file" id="engagement-${id}-file-input" style="display: none;" accept="image/*">
+                    </div>
+                `;
+                break;
             case 'wysiwyg':
                 fieldHtml += `<div id="engagement-${id}-editor" data-name="${id}" class="mt-1"></div>`;
                 break;
@@ -262,6 +290,74 @@ document.addEventListener('DOMContentLoaded', function () {
         renderTopicPlan();
         closeEngagementModal();
         saveTopicPlan();
+    });
+
+    engagementModal.addEventListener('click', (e) => {
+        const target = e.target;
+        const buttonAction = target.closest('button[data-action]');
+        
+        if (buttonAction) {
+            const action = buttonAction.dataset.action;
+            const targetId = buttonAction.dataset.targetId;
+
+            if (action === 'upload-image') {
+                const fileInput = document.getElementById(`${targetId}-file-input`);
+                fileInput.click();
+                fileInput.onchange = () => {
+                    const file = fileInput.files[0];
+                    if (file) {
+                        const courseId = window.location.pathname.split('/')[2];
+                        const formData = new FormData();
+                        formData.append('file', file);
+
+                        fetch(`/api/${courseId}/upload_asset`, {
+                            method: 'POST',
+                            body: formData
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.url) {
+                                document.getElementById(`${targetId}-input`).value = data.url;
+                                document.getElementById(`${targetId}-preview`).innerHTML = `<img src="${data.url}" class="max-w-xs max-h-48 rounded">`;
+                            }
+                        });
+                    }
+                };
+            } else if (action === 'open-unsplash') {
+                currentUnsplashTargetId = targetId;
+                unsplashModal.classList.remove('hidden');
+            }
+        }
+    });
+
+    cancelUnsplashButton.addEventListener('click', () => {
+        unsplashModal.classList.add('hidden');
+    });
+
+    unsplashSearchInput.addEventListener('keyup', (e) => {
+        if (e.key === 'Enter') {
+            const query = unsplashSearchInput.value;
+            unsplashResultsContainer.innerHTML = 'Searching...';
+
+            fetch(`/api/search_unsplash?query=${query}`)
+                .then(response => response.json())
+                .then(data => {
+                    unsplashResultsContainer.innerHTML = '';
+                    if (data.results) {
+                        data.results.forEach(img => {
+                            const imgEl = document.createElement('img');
+                            imgEl.src = img.urls.small;
+                            imgEl.className = 'cursor-pointer rounded';
+                            imgEl.addEventListener('click', () => {
+                                document.getElementById(`${currentUnsplashTargetId}-input`).value = img.urls.regular;
+                                document.getElementById(`${currentUnsplashTargetId}-preview`).innerHTML = `<img src="${img.urls.regular}" class="max-w-xs max-h-48 rounded">`;
+                                unsplashModal.classList.add('hidden');
+                            });
+                            unsplashResultsContainer.appendChild(imgEl);
+                        });
+                    }
+                });
+        }
     });
 
     topicPlanContainer.addEventListener('click', (e) => {

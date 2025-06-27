@@ -4,6 +4,7 @@ import openai
 class Config:
     SECRET_KEY = os.getenv("FLASK_SECRET_KEY", "a_default_secret_key")
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+    UNSPLASH_ACCESS_KEY = os.getenv("UNSPLASH_ACCESS_KEY")
     client = None
     COURSES_DIR = os.getenv("COURSES_DIR", "courses")
     PROMPTS_DIR = "prompts"
@@ -34,7 +35,9 @@ class Config:
             }
         },
         'Graphics': {
-            'properties': {}
+            'properties': {
+                'image_url': {'type': 'image_picker', 'label': 'Image'}
+            }
         },
         'Readings': {
             'properties': {
