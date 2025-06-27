@@ -13,6 +13,10 @@
         <button type="button" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded" data-action="open-unsplash" data-target-id="{{ id }}">
             Search Unsplash
         </button>
+        <span class="text-gray-500">or</span>
+        <button type="button" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded" data-action="open-ai-generate" data-target-id="{{ id }}">
+            Generate with AI
+        </button>
     </div>
     <div class="mt-4" id="{{ id }}-preview">
         {% if value %}

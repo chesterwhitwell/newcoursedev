@@ -156,7 +156,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const unsplashSearchInput = document.getElementById('unsplash-search-input');
     const unsplashResultsContainer = document.getElementById('unsplash-results');
     const cancelUnsplashButton = document.getElementById('cancel-unsplash');
+    const aiGenerateModal = document.getElementById('ai-generate-modal');
+    const aiGeneratePromptInput = document.getElementById('ai-generate-prompt-input');
+    const aiGenerateResultsContainer = document.getElementById('ai-generate-results');
+    const cancelAiGenerateButton = document.getElementById('cancel-ai-generate');
     let currentUnsplashTargetId = null;
+    let currentAiGenerateTargetId = null;
 
     function generateFormField(id, config, value = '') {
         const { type, label, required, options } = config;
@@ -195,6 +200,10 @@ document.addEventListener('DOMContentLoaded', function () {
                             <span class="text-gray-500">or</span>
                             <button type="button" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded" data-action="open-unsplash" data-target-id="engagement-${id}">
                                 Search Unsplash
+                            </button>
+                            <span class="text-gray-500">or</span>
+                            <button type="button" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded" data-action="open-ai-generate" data-target-id="engagement-${id}">
+                                Generate with AI
                             </button>
                         </div>
                         <div class="mt-4" id="engagement-${id}-preview">
@@ -393,6 +402,9 @@ document.addEventListener('DOMContentLoaded', function () {
             } else if (action === 'open-unsplash') {
                 currentUnsplashTargetId = targetId;
                 unsplashModal.classList.remove('hidden');
+            } else if (action === 'open-ai-generate') {
+                currentAiGenerateTargetId = targetId;
+                aiGenerateModal.classList.remove('hidden');
             }
         }
     });
@@ -411,6 +423,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     cancelUnsplashButton.addEventListener('click', () => {
         unsplashModal.classList.add('hidden');
+    });
+
+    cancelAiGenerateButton.addEventListener('click', () => {
+        aiGenerateModal.classList.add('hidden');
     });
 
     unsplashSearchInput.addEventListener('keyup', (e) => {
@@ -436,6 +452,39 @@ document.addEventListener('DOMContentLoaded', function () {
                         });
                     }
                 });
+        }
+    });
+
+    aiGeneratePromptInput.addEventListener('keyup', (e) => {
+        if (e.key === 'Enter') {
+            const prompt = aiGeneratePromptInput.value;
+            aiGenerateResultsContainer.innerHTML = 'Generating...';
+            const courseId = window.location.pathname.split('/')[2];
+
+            fetch(`/api/${courseId}/generate_image`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ prompt: prompt })
+            })
+            .then(response => response.json())
+            .then(data => {
+                aiGenerateResultsContainer.innerHTML = '';
+                if (data.url) {
+                    const imgEl = document.createElement('img');
+                    imgEl.src = data.url;
+                    imgEl.className = 'cursor-pointer rounded';
+                    imgEl.addEventListener('click', () => {
+                        document.getElementById(`${currentAiGenerateTargetId}-input`).value = data.url;
+                        document.getElementById(`${currentAiGenerateTargetId}-preview`).innerHTML = `<img src="${data.url}" class="max-w-xs max-h-48 rounded">`;
+                        aiGenerateModal.classList.add('hidden');
+                    });
+                    aiGenerateResultsContainer.appendChild(imgEl);
+                } else {
+                    aiGenerateResultsContainer.innerHTML = 'Error generating image.';
+                }
+            });
         }
     });
 

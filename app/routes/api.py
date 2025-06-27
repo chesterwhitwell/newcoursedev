@@ -90,6 +90,20 @@ def search_unsplash():
     else:
         return jsonify({"error": "Failed to fetch images from Unsplash"}), response.status_code
 
+@api_bp.route('/<id>/generate_image', methods=['POST'])
+def generate_image(id):
+    data = request.get_json()
+    prompt = data.get('prompt')
+
+    if not prompt:
+        return jsonify({"error": "Prompt is required"}), 400
+
+    try:
+        image_url = AIService.generate_image(id, prompt)
+        return jsonify({"url": image_url})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 @api_bp.route('/<id>/upload_asset', methods=['POST'])
 def upload_asset(id):
     if 'file' not in request.files:
