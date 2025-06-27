@@ -58,8 +58,15 @@ document.addEventListener('DOMContentLoaded', function () {
                                     </div>
                                 </div>
                                 <div class="flex mt-2">
-                                    ${engagement.type === 'Graphics' && engagement.image_url ? `<img src="${engagement.image_url}" class="max-w-xs rounded mr-4">` : ''}
-                                    <div class="prose max-w-none">${marked.parse(engagement.description || '')}</div>
+                                    ${engagement.type === 'Graphics' && engagement.image_url ? `
+                                        <a href="${engagement.image_url}" target="_blank" class="w-1/3 mr-4">
+                                            <div class="aspect-ratio-3-2">
+                                                <img src="${engagement.image_url}" class="rounded">
+                                            </div>
+                                        </a>
+                                    ` : ''}
+                                    ${engagement.type === 'Videos' && engagement.video_url ? `<div class="w-1/3 mr-4">${(engagement.video_url.includes('youtube.com') || engagement.video_url.includes('youtu.be') ? `<iframe width="560" height="315" src="https://www.youtube.com/embed/${getYoutubeVideoId(engagement.video_url)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>` : `<video controls src="${engagement.video_url}" class="max-w-xs rounded"></video>`)}</div>` : ''}
+                                    <div class="prose max-w-none ${engagement.type === 'Graphics' && engagement.image_url || engagement.type === 'Videos' && engagement.video_url ? 'w-2/3' : 'w-full'}">${marked.parse(engagement.description || '')}</div>
                                 </div>
                             </div>
                         `).join('')}
@@ -98,6 +105,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             });
         });
+    }
+
+    function getYoutubeVideoId(url) {
+        let videoId = '';
+        if (url.includes('youtu.be')) {
+            videoId = url.split('/').pop();
+        } else if (url.includes('youtube.com')) {
+            const urlParams = new URLSearchParams(new URL(url).search);
+            videoId = urlParams.get('v');
+        }
+        return videoId;
     }
 
     function initializeData(courseMap, topicPlan) {
@@ -140,6 +158,26 @@ document.addEventListener('DOMContentLoaded', function () {
             <label for="engagement-${id}" class="block text-sm font-medium text-gray-700">${label}</label>`;
 
         switch (type) {
+            case 'video_picker':
+                fieldHtml += `
+                    <div class="video-picker" id="engagement-${id}-picker">
+                        <input type="hidden" name="${id}" id="engagement-${id}-input" value="${value}">
+                        <div class="flex items-center space-x-4">
+                            <button type="button" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded" data-action="upload-video" data-target-id="engagement-${id}">
+                                Upload Video
+                            </button>
+                            <span class="text-gray-500">or</span>
+                            <div class="flex-grow">
+                                <input type="text" class="w-full border-gray-300 rounded-md shadow-sm" placeholder="Enter YouTube URL..." data-action="add-youtube-url" data-target-id="engagement-${id}" name="${id}" value="${value}">
+                            </div>
+                        </div>
+                        <div class="mt-4" id="engagement-${id}-preview">
+                            ${value ? (value.includes('youtube.com') || value.includes('youtu.be') ? `<iframe width="560" height="315" src="https://www.youtube.com/embed/${getYoutubeVideoId(value)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>` : `<video controls src="${value}" class="max-w-xs rounded"></video>`) : ''}
+                        </div>
+                        <input type="file" id="engagement-${id}-file-input" style="display: none;" accept="video/*">
+                    </div>
+                `;
+                break;
             case 'image_picker':
                 fieldHtml += `
                     <div class="image-picker" id="engagement-${id}-picker">
@@ -300,7 +338,30 @@ document.addEventListener('DOMContentLoaded', function () {
             const action = buttonAction.dataset.action;
             const targetId = buttonAction.dataset.targetId;
 
-            if (action === 'upload-image') {
+            if (action === 'upload-video') {
+                const fileInput = document.getElementById(`${targetId}-file-input`);
+                fileInput.click();
+                fileInput.onchange = () => {
+                    const file = fileInput.files[0];
+                    if (file) {
+                        const courseId = window.location.pathname.split('/')[2];
+                        const formData = new FormData();
+                        formData.append('file', file);
+
+                        fetch(`/api/${courseId}/upload_asset`, {
+                            method: 'POST',
+                            body: formData
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.url) {
+                                document.getElementById(`${targetId}-input`).value = data.url;
+                                document.getElementById(`${targetId}-preview`).innerHTML = `<video controls src="${data.url}" class="max-w-xs rounded"></video>`;
+                            }
+                        });
+                    }
+                };
+            } else if (action === 'upload-image') {
                 const fileInput = document.getElementById(`${targetId}-file-input`);
                 fileInput.click();
                 fileInput.onchange = () => {
@@ -327,6 +388,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 currentUnsplashTargetId = targetId;
                 unsplashModal.classList.remove('hidden');
             }
+        }
+    });
+
+    engagementModal.addEventListener('keyup', (e) => {
+        const target = e.target;
+        const youtubeInput = target.closest('input[data-action="add-youtube-url"]');
+
+        if (youtubeInput && e.key === 'Enter') {
+            const targetId = youtubeInput.dataset.targetId;
+            const url = youtubeInput.value;
+            document.getElementById(`${targetId}-input`).value = url;
+            document.getElementById(`${targetId}-preview`).innerHTML = `<iframe width="560" height="315" src="https://www.youtube.com/embed/${getYoutubeVideoId(url)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
         }
     });
 

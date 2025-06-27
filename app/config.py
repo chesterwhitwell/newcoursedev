@@ -51,6 +51,7 @@ class Config:
         },
         'Videos': {
             'properties': {
+                'video_url': {'type': 'video_picker', 'label': 'Video'},
                 'duration': {'type': 'number', 'label': 'Duration (minutes)'}
             }
         },
