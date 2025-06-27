@@ -23,3 +23,5 @@ Select verbs that match appropriate Bloom’s levels, progressively scaffolding 
 Do not include capstone projects or final assessments.
 
 The number of topics must be between 5 and 20, based on the value provided by the user.
+
+Allways use UK/New Zealand English
