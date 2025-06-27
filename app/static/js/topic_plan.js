@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let topicPlanData = {};
     let accordionStates = {};
     let engagementSchema = {};
+    let editor = null;
     const courseMap = JSON.parse(topicPlanContainer.dataset.courseMap || '[]');
     const initialTopicPlan = JSON.parse(topicPlanContainer.dataset.initialTopicPlan || '{}');
 
@@ -44,15 +45,34 @@ document.addEventListener('DOMContentLoaded', function () {
                     </ul>
                     <div class="engagements-list border-t pt-4 mt-4">
                         ${engagements.map(engagement => `
-                            <div class="engagement-item p-2 border-b flex justify-between items-center" data-engagement-id="${engagement.id}">
-                                <span>${engagement.name}</span>
-                                <div class="flex items-center">
-                                    <span class="text-gray-500 mr-4">${engagement.type}</span>
-                                    <span class="text-gray-500 mr-4">TLOs: ${engagement.aligned_tlos.map(tlo => tloMap[tlo]).join(', ')}</span>
-                                    <div>
-                                        <button data-action="edit-engagement" class="text-blue-500 hover:text-blue-700 mr-2">Edit</button>
-                                        <button data-action="delete-engagement" class="text-red-500 hover:text-red-700">Delete</button>
+                            <div class="engagement-item p-2 border-b" data-engagement-id="${engagement.id}">
+                                <div class="flex justify-between items-center">
+                                    <h4 class="text-lg font-semibold">${engagement.name}</h4>
+                                    <div class="flex items-center">
+                                        <span class="text-gray-500 mr-4">${engagement.type}</span>
+                                        <span class="text-gray-500 mr-4">TLOs: ${engagement.aligned_tlos.map(tlo => tloMap[tlo]).join(', ')}</span>
+                                        <div>
+                                            <button data-action="edit-engagement" class="text-blue-500 hover:text-blue-700 mr-2">Edit</button>
+                                            <button data-action="delete-engagement" class="text-red-500 hover:text-red-700">Delete</button>
+                                        </div>
                                     </div>
+                                </div>
+                                <div class="flex mt-2">
+                                    <div class="engagement-asset mr-4">
+                                        ${engagement.type === 'Graphics' && engagement.image_url ? `
+                                            <a href="${engagement.image_url}" target="_blank">
+                                                <div class="aspect-ratio-16-9">
+                                                    <img src="${engagement.image_url}" class="rounded">
+                                                </div>
+                                            </a>
+                                        ` : ''}
+                                        ${engagement.type === 'Videos' && engagement.video_url ? `
+                                            <div class="aspect-ratio-16-9">
+                                                ${(engagement.video_url.includes('youtube.com') || engagement.video_url.includes('youtu.be') ? `<iframe src="https://www.youtube.com/embed/${getYoutubeVideoId(engagement.video_url)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>` : `<video controls src="${engagement.video_url}" class="rounded"></video>`)}
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                    <div class="prose max-w-none flex-grow">${marked.parse(engagement.description || '')}</div>
                                 </div>
                             </div>
                         `).join('')}
@@ -93,6 +113,17 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function getYoutubeVideoId(url) {
+        let videoId = '';
+        if (url.includes('youtu.be')) {
+            videoId = url.split('/').pop();
+        } else if (url.includes('youtube.com')) {
+            const urlParams = new URLSearchParams(new URL(url).search);
+            videoId = urlParams.get('v');
+        }
+        return videoId;
+    }
+
     function initializeData(courseMap, topicPlan) {
         const newTopicPlanData = {};
         courseMap.forEach(topic => {
@@ -121,6 +152,16 @@ document.addEventListener('DOMContentLoaded', function () {
     const engagementModal = document.getElementById('engagement-modal');
     const engagementForm = document.getElementById('engagement-form');
     const cancelEngagementButton = document.getElementById('cancel-engagement');
+    const unsplashModal = document.getElementById('unsplash-modal');
+    const unsplashSearchInput = document.getElementById('unsplash-search-input');
+    const unsplashResultsContainer = document.getElementById('unsplash-results');
+    const cancelUnsplashButton = document.getElementById('cancel-unsplash');
+    const aiGenerateModal = document.getElementById('ai-generate-modal');
+    const aiGeneratePromptInput = document.getElementById('ai-generate-prompt-input');
+    const aiGenerateResultsContainer = document.getElementById('ai-generate-results');
+    const cancelAiGenerateButton = document.getElementById('cancel-ai-generate');
+    let currentUnsplashTargetId = null;
+    let currentAiGenerateTargetId = null;
 
     function generateFormField(id, config, value = '') {
         const { type, label, required, options } = config;
@@ -128,6 +169,53 @@ document.addEventListener('DOMContentLoaded', function () {
             <label for="engagement-${id}" class="block text-sm font-medium text-gray-700">${label}</label>`;
 
         switch (type) {
+            case 'video_picker':
+                fieldHtml += `
+                    <div class="video-picker" id="engagement-${id}-picker">
+                        <input type="hidden" name="${id}" id="engagement-${id}-input" value="${value}">
+                        <div class="flex items-center space-x-4">
+                            <button type="button" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded" data-action="upload-video" data-target-id="engagement-${id}">
+                                Upload Video
+                            </button>
+                            <span class="text-gray-500">or</span>
+                            <div class="flex-grow">
+                                <input type="text" class="w-full border-gray-300 rounded-md shadow-sm" placeholder="Enter YouTube URL..." data-action="add-youtube-url" data-target-id="engagement-${id}" name="${id}" value="${value}">
+                            </div>
+                        </div>
+                        <div class="mt-4" id="engagement-${id}-preview">
+                            ${value ? (value.includes('youtube.com') || value.includes('youtu.be') ? `<div class="aspect-ratio-16-9"><iframe src="https://www.youtube.com/embed/${getYoutubeVideoId(value)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>` : `<video controls src="${value}" class="max-w-xs rounded"></video>`) : ''}
+                        </div>
+                        <input type="file" id="engagement-${id}-file-input" style="display: none;" accept="video/*">
+                    </div>
+                `;
+                break;
+            case 'image_picker':
+                fieldHtml += `
+                    <div class="image-picker" id="engagement-${id}-picker">
+                        <input type="hidden" name="${id}" id="engagement-${id}-input" value="${value}">
+                        <div class="flex items-center space-x-4">
+                            <button type="button" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded" data-action="upload-image" data-target-id="engagement-${id}">
+                                Upload Image
+                            </button>
+                            <span class="text-gray-500">or</span>
+                            <button type="button" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded" data-action="open-unsplash" data-target-id="engagement-${id}">
+                                Search Unsplash
+                            </button>
+                            <span class="text-gray-500">or</span>
+                            <button type="button" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded" data-action="open-ai-generate" data-target-id="engagement-${id}">
+                                Generate with AI
+                            </button>
+                        </div>
+                        <div class="mt-4" id="engagement-${id}-preview">
+                            ${value ? `<img src="${value}" class="max-w-xs max-h-48 rounded">` : ''}
+                        </div>
+                        <input type="file" id="engagement-${id}-file-input" style="display: none;" accept="image/*">
+                    </div>
+                `;
+                break;
+            case 'wysiwyg':
+                fieldHtml += `<div id="engagement-${id}-editor" data-name="${id}" class="mt-1"></div>`;
+                break;
             case 'textarea':
                 fieldHtml += `<textarea id="engagement-${id}" name="${id}" rows="3" class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" ${required ? 'required' : ''}>${value}</textarea>`;
                 break;
@@ -146,20 +234,43 @@ document.addEventListener('DOMContentLoaded', function () {
     function populateEngagementForm(engagementType, engagementData = {}) {
         const formFieldsContainer = document.getElementById('engagement-form-fields');
         formFieldsContainer.innerHTML = '';
-
-        // Add common properties
-        engagementSchema.common_properties.forEach(prop => {
-            formFieldsContainer.innerHTML += generateFormField(prop.id, prop.config, engagementData[prop.id]);
-        });
-
-        // Add type-specific properties
-        const typeSchema = engagementSchema.engagement_types[engagementType];
-        if (typeSchema && typeSchema.properties) {
-            for (const prop in typeSchema.properties) {
-                formFieldsContainer.innerHTML += generateFormField(prop, typeSchema.properties[prop], engagementData[prop]);
-            }
+        if (editor) {
+            editor.destroy();
+            editor = null;
         }
+    
+        const commonFields = () => {
+            engagementSchema.common_properties.forEach(prop => {
+                formFieldsContainer.innerHTML += generateFormField(prop.id, prop.config, engagementData[prop.id]);
+            });
+    
+            const descriptionConfig = engagementSchema.common_properties.find(p => p.id === 'description');
+            if (descriptionConfig && descriptionConfig.config.type === 'wysiwyg') {
+                setTimeout(() => {
+                    editor = new toastui.Editor({
+                        el: document.querySelector('#engagement-description-editor'),
+                        height: '300px',
+                        initialEditType: 'wysiwyg',
+                        previewStyle: 'vertical',
+                        initialValue: engagementData.description || ''
+                    });
+                }, 0);
+            }
+        };
+    
+        const typeSpecificFields = () => {
+            const typeSchema = engagementSchema.engagement_types[engagementType];
+            if (typeSchema && typeSchema.properties) {
+                for (const prop in typeSchema.properties) {
+                    formFieldsContainer.innerHTML += generateFormField(prop, typeSchema.properties[prop], engagementData[prop]);
+                }
+            }
+        };
+    
+        typeSpecificFields();
+        commonFields();
     }
+    
 
     function openEngagementModal(topicId, engagement = null) {
         engagementForm.reset();
@@ -224,6 +335,10 @@ document.addEventListener('DOMContentLoaded', function () {
             engagementData[key] = value;
         }
 
+        if (editor) {
+            engagementData.description = editor.getMarkdown();
+        }
+
         if (engagementId) {
             const index = topicPlanData[topicId].findIndex(eng => eng.id === engagementId);
             topicPlanData[topicId][index] = engagementData;
@@ -234,6 +349,149 @@ document.addEventListener('DOMContentLoaded', function () {
         renderTopicPlan();
         closeEngagementModal();
         saveTopicPlan();
+    });
+
+    engagementModal.addEventListener('click', (e) => {
+        const target = e.target;
+        const buttonAction = target.closest('button[data-action]');
+        
+        if (buttonAction) {
+            const action = buttonAction.dataset.action;
+            const targetId = buttonAction.dataset.targetId;
+
+            if (action === 'upload-video') {
+                const fileInput = document.getElementById(`${targetId}-file-input`);
+                fileInput.click();
+                fileInput.onchange = () => {
+                    const file = fileInput.files[0];
+                    if (file) {
+                        const courseId = window.location.pathname.split('/')[2];
+                        const formData = new FormData();
+                        formData.append('file', file);
+
+                        fetch(`/api/${courseId}/upload_asset`, {
+                            method: 'POST',
+                            body: formData
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.url) {
+                                document.getElementById(`${targetId}-input`).value = data.url;
+                                document.getElementById(`${targetId}-preview`).innerHTML = `<video controls src="${data.url}" class="max-w-xs rounded"></video>`;
+                            }
+                        });
+                    }
+                };
+            } else if (action === 'upload-image') {
+                const fileInput = document.getElementById(`${targetId}-file-input`);
+                fileInput.click();
+                fileInput.onchange = () => {
+                    const file = fileInput.files[0];
+                    if (file) {
+                        const courseId = window.location.pathname.split('/')[2];
+                        const formData = new FormData();
+                        formData.append('file', file);
+
+                        fetch(`/api/${courseId}/upload_asset`, {
+                            method: 'POST',
+                            body: formData
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.url) {
+                                document.getElementById(`${targetId}-input`).value = data.url;
+                                document.getElementById(`${targetId}-preview`).innerHTML = `<img src="${data.url}" class="max-w-xs max-h-48 rounded">`;
+                            }
+                        });
+                    }
+                };
+            } else if (action === 'open-unsplash') {
+                currentUnsplashTargetId = targetId;
+                unsplashModal.classList.remove('hidden');
+            } else if (action === 'open-ai-generate') {
+                currentAiGenerateTargetId = targetId;
+                aiGenerateModal.classList.remove('hidden');
+            }
+        }
+    });
+
+    engagementModal.addEventListener('keyup', (e) => {
+        const target = e.target;
+        const youtubeInput = target.closest('input[data-action="add-youtube-url"]');
+
+        if (youtubeInput && e.key === 'Enter') {
+            const targetId = youtubeInput.dataset.targetId;
+            const url = youtubeInput.value;
+            document.getElementById(`${targetId}-input`).value = url;
+            document.getElementById(`${targetId}-preview`).innerHTML = `<div class="aspect-ratio-16-9"><iframe src="https://www.youtube.com/embed/${getYoutubeVideoId(url)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+        }
+    });
+
+    cancelUnsplashButton.addEventListener('click', () => {
+        unsplashModal.classList.add('hidden');
+    });
+
+    cancelAiGenerateButton.addEventListener('click', () => {
+        aiGenerateModal.classList.add('hidden');
+    });
+
+    unsplashSearchInput.addEventListener('keyup', (e) => {
+        if (e.key === 'Enter') {
+            const query = unsplashSearchInput.value;
+            unsplashResultsContainer.innerHTML = 'Searching...';
+
+            fetch(`/api/search_unsplash?query=${query}`)
+                .then(response => response.json())
+                .then(data => {
+                    unsplashResultsContainer.innerHTML = '';
+                    if (data.results) {
+                        data.results.forEach(img => {
+                            const imgEl = document.createElement('img');
+                            imgEl.src = img.urls.small;
+                            imgEl.className = 'cursor-pointer rounded';
+                            imgEl.addEventListener('click', () => {
+                                document.getElementById(`${currentUnsplashTargetId}-input`).value = img.urls.regular;
+                                document.getElementById(`${currentUnsplashTargetId}-preview`).innerHTML = `<img src="${img.urls.regular}" class="max-w-xs max-h-48 rounded">`;
+                                unsplashModal.classList.add('hidden');
+                            });
+                            unsplashResultsContainer.appendChild(imgEl);
+                        });
+                    }
+                });
+        }
+    });
+
+    aiGeneratePromptInput.addEventListener('keyup', (e) => {
+        if (e.key === 'Enter') {
+            const prompt = aiGeneratePromptInput.value;
+            aiGenerateResultsContainer.innerHTML = 'Generating...';
+            const courseId = window.location.pathname.split('/')[2];
+
+            fetch(`/api/${courseId}/generate_image`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ prompt: prompt })
+            })
+            .then(response => response.json())
+            .then(data => {
+                aiGenerateResultsContainer.innerHTML = '';
+                if (data.url) {
+                    const imgEl = document.createElement('img');
+                    imgEl.src = data.url;
+                    imgEl.className = 'cursor-pointer rounded';
+                    imgEl.addEventListener('click', () => {
+                        document.getElementById(`${currentAiGenerateTargetId}-input`).value = data.url;
+                        document.getElementById(`${currentAiGenerateTargetId}-preview`).innerHTML = `<img src="${data.url}" class="max-w-xs max-h-48 rounded">`;
+                        aiGenerateModal.classList.add('hidden');
+                    });
+                    aiGenerateResultsContainer.appendChild(imgEl);
+                } else {
+                    aiGenerateResultsContainer.innerHTML = 'Error generating image.';
+                }
+            });
+        }
     });
 
     topicPlanContainer.addEventListener('click', (e) => {

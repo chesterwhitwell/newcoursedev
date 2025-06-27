@@ -1,6 +1,9 @@
 import json
 import uuid
-from flask import Blueprint, request, redirect, url_for, flash, jsonify
+import os
+import requests
+from flask import Blueprint, request, redirect, url_for, flash, jsonify, current_app
+from werkzeug.utils import secure_filename
 from app.services.course_service import CourseService
 from app.services.ai_service import AIService
 from app.config import Config
@@ -71,6 +74,55 @@ def get_engagement_schema():
         'engagement_types': Config.ENGAGEMENT_TYPES
     }
     return jsonify(schema)
+
+@api_bp.route('/search_unsplash', methods=['GET'])
+def search_unsplash():
+    query = request.args.get('query')
+    if not query:
+        return jsonify({"error": "Query parameter is required"}), 400
+
+    headers = {"Authorization": f"Client-ID {current_app.config['UNSPLASH_ACCESS_KEY']}"}
+    params = {"query": query, "per_page": 12}
+    response = requests.get("https://api.unsplash.com/search/photos", headers=headers, params=params)
+
+    if response.status_code == 200:
+        return jsonify(response.json())
+    else:
+        return jsonify({"error": "Failed to fetch images from Unsplash"}), response.status_code
+
+@api_bp.route('/<id>/generate_image', methods=['POST'])
+def generate_image(id):
+    data = request.get_json()
+    prompt = data.get('prompt')
+
+    if not prompt:
+        return jsonify({"error": "Prompt is required"}), 400
+
+    try:
+        image_url = AIService.generate_image(id, prompt)
+        return jsonify({"url": image_url})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@api_bp.route('/<id>/upload_asset', methods=['POST'])
+def upload_asset(id):
+    if 'file' not in request.files:
+        return jsonify({"error": "No file part"}), 400
+    
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({"error": "No selected file"}), 400
+
+    if file:
+        filename = secure_filename(file.filename)
+        assets_dir = os.path.join(current_app.config['COURSES_DIR'], id, 'assets')
+        os.makedirs(assets_dir, exist_ok=True)
+        file_path = os.path.join(assets_dir, filename)
+        file.save(file_path)
+        
+        # Construct a relative URL for the asset
+        asset_url = f"/courses/{id}/assets/{filename}"
+        return jsonify({"url": asset_url})
 
 @api_bp.route('/course/<id>/save_alignment_table', methods=['POST'])
 def save_alignment_table(id):

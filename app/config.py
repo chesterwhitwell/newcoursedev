@@ -4,13 +4,14 @@ import openai
 class Config:
     SECRET_KEY = os.getenv("FLASK_SECRET_KEY", "a_default_secret_key")
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+    UNSPLASH_ACCESS_KEY = os.getenv("UNSPLASH_ACCESS_KEY")
     client = None
     COURSES_DIR = os.getenv("COURSES_DIR", "courses")
     PROMPTS_DIR = "prompts"
 
     COMMON_ENGAGEMENT_PROPERTIES = [
         ('name', {'type': 'text', 'label': 'Name', 'required': True}),
-        ('description', {'type': 'textarea', 'label': 'Description', 'required': True}),
+        ('description', {'type': 'wysiwyg', 'label': 'Description', 'required': True}),
         ('resources', {'type': 'text', 'label': 'Resources'}),
         ('responsibility', {'type': 'text', 'label': 'Responsibility'}),
         ('phase', {
@@ -34,7 +35,9 @@ class Config:
             }
         },
         'Graphics': {
-            'properties': {}
+            'properties': {
+                'image_url': {'type': 'image_picker', 'label': 'Image'}
+            }
         },
         'Readings': {
             'properties': {
@@ -48,6 +51,7 @@ class Config:
         },
         'Videos': {
             'properties': {
+                'video_url': {'type': 'video_picker', 'label': 'Video'},
                 'duration': {'type': 'number', 'label': 'Duration (minutes)'}
             }
         },
