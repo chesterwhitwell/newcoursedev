@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let topicPlanData = {};
     let accordionStates = {};
     let engagementSchema = {};
+    let editor = null;
     const courseMap = JSON.parse(topicPlanContainer.dataset.courseMap || '[]');
     const initialTopicPlan = JSON.parse(topicPlanContainer.dataset.initialTopicPlan || '{}');
 
@@ -44,16 +45,19 @@ document.addEventListener('DOMContentLoaded', function () {
                     </ul>
                     <div class="engagements-list border-t pt-4 mt-4">
                         ${engagements.map(engagement => `
-                            <div class="engagement-item p-2 border-b flex justify-between items-center" data-engagement-id="${engagement.id}">
-                                <span>${engagement.name}</span>
-                                <div class="flex items-center">
-                                    <span class="text-gray-500 mr-4">${engagement.type}</span>
-                                    <span class="text-gray-500 mr-4">TLOs: ${engagement.aligned_tlos.map(tlo => tloMap[tlo]).join(', ')}</span>
-                                    <div>
-                                        <button data-action="edit-engagement" class="text-blue-500 hover:text-blue-700 mr-2">Edit</button>
-                                        <button data-action="delete-engagement" class="text-red-500 hover:text-red-700">Delete</button>
+                            <div class="engagement-item p-2 border-b" data-engagement-id="${engagement.id}">
+                                <div class="flex justify-between items-center">
+                                    <span>${engagement.name}</span>
+                                    <div class="flex items-center">
+                                        <span class="text-gray-500 mr-4">${engagement.type}</span>
+                                        <span class="text-gray-500 mr-4">TLOs: ${engagement.aligned_tlos.map(tlo => tloMap[tlo]).join(', ')}</span>
+                                        <div>
+                                            <button data-action="edit-engagement" class="text-blue-500 hover:text-blue-700 mr-2">Edit</button>
+                                            <button data-action="delete-engagement" class="text-red-500 hover:text-red-700">Delete</button>
+                                        </div>
                                     </div>
                                 </div>
+                                <div class="prose max-w-none mt-2">${marked.parse(engagement.description || '')}</div>
                             </div>
                         `).join('')}
                     </div>
@@ -128,6 +132,9 @@ document.addEventListener('DOMContentLoaded', function () {
             <label for="engagement-${id}" class="block text-sm font-medium text-gray-700">${label}</label>`;
 
         switch (type) {
+            case 'wysiwyg':
+                fieldHtml += `<div id="engagement-${id}-editor" data-name="${id}" class="mt-1"></div>`;
+                break;
             case 'textarea':
                 fieldHtml += `<textarea id="engagement-${id}" name="${id}" rows="3" class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" ${required ? 'required' : ''}>${value}</textarea>`;
                 break;
@@ -146,11 +153,28 @@ document.addEventListener('DOMContentLoaded', function () {
     function populateEngagementForm(engagementType, engagementData = {}) {
         const formFieldsContainer = document.getElementById('engagement-form-fields');
         formFieldsContainer.innerHTML = '';
+        if (editor) {
+            editor.destroy();
+            editor = null;
+        }
 
         // Add common properties
         engagementSchema.common_properties.forEach(prop => {
             formFieldsContainer.innerHTML += generateFormField(prop.id, prop.config, engagementData[prop.id]);
         });
+
+        const descriptionConfig = engagementSchema.common_properties.find(p => p.id === 'description');
+        if (descriptionConfig && descriptionConfig.config.type === 'wysiwyg') {
+            setTimeout(() => {
+                editor = new toastui.Editor({
+                    el: document.querySelector('#engagement-description-editor'),
+                    height: '300px',
+                    initialEditType: 'wysiwyg',
+                    previewStyle: 'vertical',
+                    initialValue: engagementData.description || ''
+                });
+            }, 0);
+        }
 
         // Add type-specific properties
         const typeSchema = engagementSchema.engagement_types[engagementType];
@@ -222,6 +246,10 @@ document.addEventListener('DOMContentLoaded', function () {
         };
         for (let [key, value] of formData.entries()) {
             engagementData[key] = value;
+        }
+
+        if (editor) {
+            engagementData.description = editor.getMarkdown();
         }
 
         if (engagementId) {

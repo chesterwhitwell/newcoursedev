@@ -1,0 +1,3 @@
+{% macro wysiwyg(id, name, value='') %}
+    <div id="{{ id }}" data-name="{{ name }}">{{ value|safe }}</div>
+{% endmacro %}

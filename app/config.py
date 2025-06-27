@@ -10,7 +10,7 @@ class Config:
 
     COMMON_ENGAGEMENT_PROPERTIES = [
         ('name', {'type': 'text', 'label': 'Name', 'required': True}),
-        ('description', {'type': 'textarea', 'label': 'Description', 'required': True}),
+        ('description', {'type': 'wysiwyg', 'label': 'Description', 'required': True}),
         ('resources', {'type': 'text', 'label': 'Resources'}),
         ('responsibility', {'type': 'text', 'label': 'Responsibility'}),
         ('phase', {
