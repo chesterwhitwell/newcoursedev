@@ -1,0 +1,62 @@
+[
+  {
+    "learning_outcome": "Apply raster and vector graphic skills to create design system components.",
+    "skills_knowledge": [
+      "Image editing and manipulation using Photoshop and GIMP",
+      "Vector graphic creation using Illustrator and Inkscape",
+      "Combining raster and vector elements"
+    ],
+    "industry_evidence": [
+      "Proficiency in industry-standard graphic design software",
+      "Creation of composite designs for branding or advertising"
+    ]
+  },
+  {
+    "learning_outcome": "Apply typographic treatments to enhance readability and visual hierarchy in creative work.",
+    "skills_knowledge": [
+      "Typography principles: readability, hierarchy, spacing",
+      "Font pairing and typeface selection",
+      "Applying grids and alignment for layouts"
+    ],
+    "industry_evidence": [
+      "Designing print materials with effective typography",
+      "Digital content creation with a focus on readability"
+    ]
+  },
+  {
+    "learning_outcome": "Incorporate cultural perspectives and ethical considerations to create inclusive design solutions.",
+    "skills_knowledge": [
+      "Incorporating te ao M\u0101ori motifs and approaches",
+      "Aligning with te Tiriti o Waitangi principles",
+      "Ethical use of cultural imagery"
+    ],
+    "industry_evidence": [
+      "Creation of culturally inclusive marketing materials",
+      "Designing with respect for diverse cultural narratives"
+    ]
+  },
+  {
+    "learning_outcome": "Apply a structured design process in response to design challenges.",
+    "skills_knowledge": [
+      "Ideation techniques: mind mapping, brainstorming",
+      "Structured workflows, including waterfall methodologies",
+      "Concept development and peer review"
+    ],
+    "industry_evidence": [
+      "Execution of projects following structured design methodologies",
+      "Collaboration in design teams to refine concepts"
+    ]
+  },
+  {
+    "learning_outcome": "Evaluate design solutions based on industry trends, emerging technologies, and best practices.",
+    "skills_knowledge": [
+      "Assessing design work against industry benchmarks",
+      "Analysing historical and contemporary design trends",
+      "Best practices in static media design"
+    ],
+    "industry_evidence": [
+      "Participation in design trend analysis and reporting",
+      "Adaptation of emerging technologies in design solutions"
+    ]
+  }
+]

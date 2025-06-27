@@ -16,7 +16,7 @@ class Config:
         ('phase', {
             'type': 'select',
             'label': '9s Phase',
-            'options': ['Stimulate', 'Settle', 'Situate', 'Share', 'Scaffold', 'Sharpen', 'Steer', 'Survey', 'Strengthen']
+            'options': ['Stimulate', 'Synthesise', 'Solidify', 'Scrutinise', 'Summarise', 'Share', 'Survey', 'Select', 'Steer']
         })
     ]
 

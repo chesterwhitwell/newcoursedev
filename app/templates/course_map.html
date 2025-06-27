@@ -22,19 +22,7 @@
     <a href="{{ url_for('course.topic_plan', id=course.id) }}" class="ml-4 text-gray-600 hover:underline">Topic Plan</a>
 </div>
 
-<div class="flex justify-end mb-4 space-x-2">
-    <form id="import-course-map-form" action="{{ url_for('course.import_course_map', id=course.id) }}" method="POST" enctype="multipart/form-data" class="flex items-center space-x-2">
-        <label for="course-map-file-input" class="bg-purple-500 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded cursor-pointer">
-            Import
-        </label>
-        <input type="file" name="file" id="course-map-file-input" class="hidden" accept=".json,.md" onchange="this.form.submit()">
-    </form>
-    <a href="{{ url_for('course.download_course_map', id=course.id, format='json') }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-        Download as JSON
-    </a>
-    <a href="{{ url_for('course.download_course_map', id=course.id, format='md') }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-        Download as Markdown
-    </a>
+<div class="flex justify-end mb-4">
     <form action="{{ url_for('api.generate_course_map', id=course.id) }}" method="POST" class="flex items-center">
         <label for="num_topics" class="mr-2">Number of Topics:</label>
         <select name="num_topics" id="num_topics" class="border rounded py-2 px-3">
