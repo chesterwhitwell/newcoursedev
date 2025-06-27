@@ -99,13 +99,20 @@ body {
     padding: 0;
 }
 
-.aspect-ratio-3-2 {
-    position: relative;
-    width: 100%;
-    padding-top: 66.66%; /* 2 / 3 * 100 */
+.engagement-asset {
+    width: 320px;
+    flex-shrink: 0;
 }
 
-.aspect-ratio-3-2 img {
+.aspect-ratio-16-9 {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%; /* 9 / 16 * 100 */
+}
+
+.aspect-ratio-16-9 img,
+.aspect-ratio-16-9 video,
+.aspect-ratio-16-9 iframe {
     position: absolute;
     top: 0;
     left: 0;

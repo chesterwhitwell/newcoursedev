@@ -58,15 +58,21 @@ document.addEventListener('DOMContentLoaded', function () {
                                     </div>
                                 </div>
                                 <div class="flex mt-2">
-                                    ${engagement.type === 'Graphics' && engagement.image_url ? `
-                                        <a href="${engagement.image_url}" target="_blank" class="w-1/3 mr-4">
-                                            <div class="aspect-ratio-3-2">
-                                                <img src="${engagement.image_url}" class="rounded">
+                                    <div class="engagement-asset mr-4">
+                                        ${engagement.type === 'Graphics' && engagement.image_url ? `
+                                            <a href="${engagement.image_url}" target="_blank">
+                                                <div class="aspect-ratio-16-9">
+                                                    <img src="${engagement.image_url}" class="rounded">
+                                                </div>
+                                            </a>
+                                        ` : ''}
+                                        ${engagement.type === 'Videos' && engagement.video_url ? `
+                                            <div class="aspect-ratio-16-9">
+                                                ${(engagement.video_url.includes('youtube.com') || engagement.video_url.includes('youtu.be') ? `<iframe src="https://www.youtube.com/embed/${getYoutubeVideoId(engagement.video_url)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>` : `<video controls src="${engagement.video_url}" class="rounded"></video>`)}
                                             </div>
-                                        </a>
-                                    ` : ''}
-                                    ${engagement.type === 'Videos' && engagement.video_url ? `<div class="w-1/3 mr-4">${(engagement.video_url.includes('youtube.com') || engagement.video_url.includes('youtu.be') ? `<iframe width="560" height="315" src="https://www.youtube.com/embed/${getYoutubeVideoId(engagement.video_url)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>` : `<video controls src="${engagement.video_url}" class="max-w-xs rounded"></video>`)}</div>` : ''}
-                                    <div class="prose max-w-none ${engagement.type === 'Graphics' && engagement.image_url || engagement.type === 'Videos' && engagement.video_url ? 'w-2/3' : 'w-full'}">${marked.parse(engagement.description || '')}</div>
+                                        ` : ''}
+                                    </div>
+                                    <div class="prose max-w-none flex-grow">${marked.parse(engagement.description || '')}</div>
                                 </div>
                             </div>
                         `).join('')}
