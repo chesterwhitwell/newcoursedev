@@ -1,7 +1,7 @@
 import os
 import json
 import uuid
-import requests
+import base64
 from flask import current_app
 from app.config import Config
 from pydantic import BaseModel
@@ -116,27 +116,23 @@ class AIService:
     @staticmethod
     def generate_image(course_id, prompt):
         response = Config.client.images.generate(
-            model="dall-e-3",
+            model="gpt-image-1",
             prompt=prompt,
             size="1024x1024",
-            quality="standard",
+            quality="high",
             n=1,
         )
 
-        image_url = response.data[0].url
+        image_data = base64.b64decode(response.data[0].b64_json)
         
-        # Download the image and save it to the assets folder
-        image_response = requests.get(image_url)
-        if image_response.status_code == 200:
-            filename = f"{uuid.uuid4()}.png"
-            assets_dir = os.path.join(current_app.config['COURSES_DIR'], course_id, 'assets')
-            os.makedirs(assets_dir, exist_ok=True)
-            file_path = os.path.join(assets_dir, filename)
-            with open(file_path, 'wb') as f:
-                f.write(image_response.content)
-            
-            # Construct a relative URL for the asset
-            asset_url = f"/courses/{course_id}/assets/{filename}"
-            return asset_url
-        else:
-            raise Exception("Failed to download generated image.")
+        # Save the image to the assets folder
+        filename = f"{uuid.uuid4()}.png"
+        assets_dir = os.path.join(current_app.config['COURSES_DIR'], course_id, 'assets')
+        os.makedirs(assets_dir, exist_ok=True)
+        file_path = os.path.join(assets_dir, filename)
+        with open(file_path, 'wb') as f:
+            f.write(image_data)
+        
+        # Construct a relative URL for the asset
+        asset_url = f"/courses/{course_id}/assets/{filename}"
+        return asset_url
