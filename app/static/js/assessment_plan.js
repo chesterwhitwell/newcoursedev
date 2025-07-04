@@ -64,9 +64,21 @@ function updateAssessment(index, assessment, value, percentFlag = false) {
 }
 
 function updateAssessmentCount() {
-    assessmentCount = parseInt($('#numberOfAssessments').val());
+    const newAssessmentCount = parseInt($('#numberOfAssessments').val());
+
+    if (newAssessmentCount < assessmentCount) {
+        // Remove assessment data from each LO
+        for (let i = newAssessmentCount + 1; i <= assessmentCount; i++) {
+            loList.forEach(lo => {
+                delete lo['as' + i];
+            });
+        }
+    }
+
+    assessmentCount = newAssessmentCount;
     updateTableHeader();
     displayLOs();
+    saveState();
 }
 
 function updateTableHeader() {
@@ -290,7 +302,10 @@ function initializeFromAlignmentData(alignmentData) {
     updateTotalCredits();
     calculateWeights();
     displayLOs();
-    updateSummary();
+}
+
+function updateSummary() {
+    // This function can be expanded later if summary info is needed again.
 }
 
 
@@ -345,7 +360,7 @@ function loadState(state) {
         $('#numberOfAssessments').val(assessmentCount);
         
         // Activate the correct tab
-        $('#myTab button[data-bs-target="#method' + currentMethod + '"]').tab('show');
+        switchMethod(currentMethod);
 
         displayLOs();
     }
