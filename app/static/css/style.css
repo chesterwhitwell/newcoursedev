@@ -122,3 +122,33 @@ body {
     height: 100%;
     object-fit: cover;
 }
+
+/* Assessment Plan styles */
+.tab-content {
+    margin-top: 20px;
+}
+.credits-warning {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { background-color: #fff; }
+    50% { background-color: #ffe6e6; }
+    100% { background-color: #fff; }
+}
+
+.credits-balanced {
+    animation: success-fade 1s;
+    background-color: #e6ffe6;
+}
+
+@keyframes success-fade {
+    from { background-color: #98ff98; }
+    to { background-color: #e6ffe6; }
+}
+
+.chart-container {
+    position: relative;
+    height: 400px;
+    width: 100%;
+}

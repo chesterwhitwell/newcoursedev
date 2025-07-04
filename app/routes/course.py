@@ -94,16 +94,40 @@ def course_alignment(id):
 
     return render_template('course_alignment.html', course=meta, alignment_data=alignment_data)
 
-@course_bp.route('/course/<id>/assessment-plan')
+@course_bp.route('/course/<id>/assessment-plan', methods=['GET', 'POST'])
 def assessment_plan(id):
     courses_dir = current_app.config['COURSES_DIR']
     meta_path = os.path.join(courses_dir, id, 'course_meta.json')
     if not os.path.exists(meta_path):
         flash('Course not found.', 'error')
         return redirect(url_for('main.index'))
+
     with open(meta_path, 'r') as f:
         meta = json.load(f)
-    return render_template('placeholder.html', course=meta, page_title="Assessment Plan")
+
+    alignment_path = os.path.join(courses_dir, id, 'alignment.json')
+    assessment_plan_path = os.path.join(courses_dir, id, 'assessment_plan.json')
+
+    if request.method == 'POST':
+        try:
+            assessment_plan_data = request.get_json()
+            with open(assessment_plan_path, 'w') as f:
+                json.dump(assessment_plan_data, f, indent=2)
+            return jsonify({'success': True})
+        except Exception as e:
+            return jsonify({'success': False, 'message': str(e)}), 500
+
+    alignment_data = []
+    if os.path.exists(alignment_path):
+        with open(alignment_path, 'r') as f:
+            alignment_data = json.load(f)
+
+    assessment_plan_data = {}
+    if os.path.exists(assessment_plan_path):
+        with open(assessment_plan_path, 'r') as f:
+            assessment_plan_data = json.load(f)
+
+    return render_template('assessment_plan.html', course=meta, alignment_data=alignment_data, assessment_plan_data=assessment_plan_data)
 
 @course_bp.route('/course/<id>/course-map', methods=['GET', 'POST'])
 def course_map(id):
