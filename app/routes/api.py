@@ -104,6 +104,7 @@ def generate_image(id):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
 @api_bp.route('/<id>/upload_asset', methods=['POST'])
 def upload_asset(id):
     if 'file' not in request.files:

@@ -464,7 +464,7 @@ document.addEventListener('DOMContentLoaded', function () {
     aiGeneratePromptInput.addEventListener('keyup', (e) => {
         if (e.key === 'Enter') {
             const prompt = aiGeneratePromptInput.value;
-            aiGenerateResultsContainer.innerHTML = 'Generating...';
+            aiGenerateResultsContainer.innerHTML = '<div class="loader"></div>';
             const courseId = window.location.pathname.split('/')[2];
 
             fetch(`/api/${courseId}/generate_image`, {
@@ -480,7 +480,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (data.url) {
                     const imgEl = document.createElement('img');
                     imgEl.src = data.url;
-                    imgEl.className = 'cursor-pointer rounded';
+                    imgEl.className = 'cursor-pointer rounded w-full h-full object-contain';
                     imgEl.addEventListener('click', () => {
                         document.getElementById(`${currentAiGenerateTargetId}-input`).value = data.url;
                         document.getElementById(`${currentAiGenerateTargetId}-preview`).innerHTML = `<img src="${data.url}" class="max-w-xs max-h-48 rounded">`;
