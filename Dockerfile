@@ -22,4 +22,4 @@ ENV COURSES_DIR=/app/courses
 VOLUME /app/courses
 
 # Run wsgi.py when the container launches
-CMD ["gunicorn", "--bind", "0.0.0.0:5001", "wsgi:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5001", "--timeout", "120", "wsgi:app"]
