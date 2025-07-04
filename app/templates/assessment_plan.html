@@ -2,14 +2,6 @@
 
 {% block title %}{{ course.title }} - Assessment Plan{% endblock %}
 
-{% block breadcrumbs %}
-    <a href="/" class="text-blue-600 hover:underline">Home</a>
-    <span class="mx-2 text-gray-500">/</span>
-    <a href="{{ url_for('course.course_description', id=course.id) }}" class="text-blue-600 hover:underline">{{ course.title }}</a>
-    <span class="mx-2 text-gray-500">/</span>
-    <span class="text-gray-500">Assessment Plan</span>
-{% endblock %}
-
 {% block content %}
 <h1 class="text-2xl font-semibold mb-2">{{ course.title }}</h1>
 <p class="text-gray-600 mb-6">Course Code: {{ course.code }}</p>
@@ -23,8 +15,10 @@
 </div>
 
 <div class="bg-white shadow-md rounded my-6">
-    <h2 class="text-xl font-semibold p-4">Learning outcome and assessment weighting</h2>
-    <div class="p-4 border-t">
+    <div class="p-4 border-b">
+        <h2 class="text-xl font-semibold">Learning outcome and assessment weighting</h2>
+    </div>
+    <div class="p-4">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
                 <label for="numberOfLOs" class="block text-sm font-medium text-gray-700">Number of LOs:</label>
@@ -35,18 +29,46 @@
                 <input type="number" id="numberOfAssessments" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" value="3" min="1" onchange="updateAssessmentCount()">
             </div>
         </div>
-        <button class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded" onclick="resetCalculator()">Reset All</button>
+        <button class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded" onclick="resetCalculator()">Reset All</button>
     </div>
     
-    <h3 class="text-lg font-semibold p-4 border-t">LOs Overview</h3>
-    <div class="overflow-x-auto">
-        <table class="min-w-full table-auto">
-            <thead id="tableHeader1" class="bg-gray-200">
-            </thead>
-            <tbody id="loTableBody1" class="bg-white"></tbody>
-            <tfoot id="tableFooter1" class="bg-gray-50">
-            </tfoot>
-        </table>
+    <div class="border-t border-gray-200">
+        <div class="border-b border-gray-200">
+            <div class="flex -mb-px">
+                <button class="tab-btn active-tab" onclick="switchMethod(1)">Divide by credits</button>
+                <button class="tab-btn" onclick="switchMethod(2)">Divide by percent of LO</button>
+                <button class="tab-btn" onclick="switchMethod(3)">Divide by percent of course</button>
+            </div>
+        </div>
+        <div id="tab-content">
+            <div class="tab-pane active" id="method1">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full table-auto">
+                        <thead id="tableHeader1" class="bg-gray-50"></thead>
+                        <tbody id="loTableBody1" class="bg-white"></tbody>
+                        <tfoot id="tableFooter1" class="bg-gray-100"></tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="tab-pane" id="method2">
+                 <div class="overflow-x-auto">
+                    <table class="min-w-full table-auto">
+                        <thead id="tableHeader2" class="bg-gray-50"></thead>
+                        <tbody id="loTableBody2" class="bg-white"></tbody>
+                        <tfoot id="tableFooter2" class="bg-gray-100"></tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="tab-pane" id="method3">
+                 <div class="overflow-x-auto">
+                    <table class="min-w-full table-auto">
+                        <thead id="tableHeader3" class="bg-gray-50"></thead>
+                        <tbody id="loTableBody3" class="bg-white"></tbody>
+                        <tfoot id="tableFooter3" class="bg-gray-100"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 

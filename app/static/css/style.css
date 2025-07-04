@@ -152,3 +152,30 @@ body {
     height: 400px;
     width: 100%;
 }
+
+/* Custom tab styles */
+.tab-btn {
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-bottom: none;
+    background-color: #f9fafb;
+}
+
+.tab-btn.active-tab {
+    background-color: white;
+    border-color: #d1d5db;
+    border-bottom-color: white;
+    margin-bottom: -1px;
+}
+
+.tab-pane {
+    display: none;
+}
+
+.tab-pane.active {
+    display: block;
+    padding: 1rem;
+    border: 1px solid #d1d5db;
+    border-top: none;
+}

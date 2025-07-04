@@ -1,6 +1,7 @@
 let loList = [];
 let totalCredits = 0;
 let assessmentCount = 3;
+let currentMethod = 1;
 
 function calculateWeights() {
     loList.forEach(lo => {
@@ -10,33 +11,52 @@ function calculateWeights() {
 
 function displayLOs() {
     updateTableHeader();
-    $('#loTableBody1').empty();
-    loList.forEach((lo, index) => {
-        let assessmentInputs = '';
-        for (let i = 1; i <= assessmentCount; i++) {
-            assessmentInputs += `<td class="px-6 py-4 border-b border-gray-200">
-                <input type='number' class='mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm' style='background-color: ${getColor(lo, index)};'
-                       value='${lo['as' + i] || 0}'
-                       onchange='updateAssessment(${index}, "as${i}", this.value)'>
-            </td>`;
-        }
-        $('#loTableBody1').append(`
-            <tr style='background-color: ${getColor(lo, index)};'>
-                <td class="px-6 py-4 border-b border-gray-200">${index + 1}</td>
-                <td class="px-6 py-4 border-b border-gray-200">${lo.name}</td>
-                <td class="px-6 py-4 border-b border-gray-200">
-                  <input type='number' class='mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm' value='${lo.credits}' onchange='updateLO(${index}, "credits", this.value)'>
-                </td>
-                <td class="px-6 py-4 border-b border-gray-200">${lo.weight} %</td>
-                ${assessmentInputs}
-            </tr>
-        `);
-    });
-    updateTableFooter1();
+    if (currentMethod === 1) {
+        $('#loTableBody1').empty();
+        loList.forEach((lo, index) => {
+            let assessmentInputs = '';
+            for (let i = 1; i <= assessmentCount; i++) {
+                assessmentInputs += `<td class="p-2 border"><input type='number' class='w-full p-1 border rounded' style='background-color: ${getColor(lo, index)};' value='${lo['as' + i] || 0}' onchange='updateAssessment(${index}, "as${i}", this.value)'></td>`;
+            }
+            $('#loTableBody1').append(`<tr style='background-color: ${getColor(lo, index)};'><td class="p-2 border">${index + 1}</td><td class="p-2 border">${lo.name}</td><td class="p-2 border"><input type='number' class='w-full p-1 border rounded' value='${lo.credits}' onchange='updateLO(${index}, "credits", this.value)'></td><td class="p-2 border">${lo.weight} %</td>${assessmentInputs}</tr>`);
+        });
+        updateTableFooter1();
+    } else if (currentMethod === 2) {
+        $('#loTableBody2').empty();
+        loList.forEach((lo, index) => {
+            let assessmentInputs = '';
+            for (let i = 1; i <= assessmentCount; i++) {
+                let loPercentage = lo.credits > 0 ? ((parseFloat(lo['as' + i] || 0) / lo.credits) * 100).toFixed(2) : "0.00";
+                assessmentInputs += `<td class="p-2 border"><input type='number' class='w-full p-1 border rounded' style='background-color: ${getColor(lo, index)};' value='${loPercentage}' onchange='updateAssessment(${index}, "as${i}", this.value, "loPercentage")'></td>`;
+            }
+            $('#loTableBody2').append(`<tr style='background-color: ${getColor(lo, index)};'><td class="p-2 border">${index + 1}</td><td class="p-2 border">${lo.name}</td><td class="p-2 border"><input type='number' class='w-full p-1 border rounded' value='${lo.credits}' onchange='updateLO(${index}, "credits", this.value)'></td><td class="p-2 border">${lo.weight} %</td>${assessmentInputs}</tr>`);
+        });
+        updateTableFooter2();
+    } else if (currentMethod === 3) {
+        $('#loTableBody3').empty();
+        loList.forEach((lo, index) => {
+            let assessmentInputs = '';
+            for (let i = 1; i <= assessmentCount; i++) {
+                let coursePercentage = totalCredits > 0 ? ((parseFloat(lo['as' + i] || 0) / totalCredits) * 100).toFixed(2) : "0.00";
+                assessmentInputs += `<td class="p-2 border"><input type='number' class='w-full p-1 border rounded' style='background-color: ${getColor(lo, index)};' value='${coursePercentage}' onchange='updateAssessment(${index}, "as${i}", this.value, true)'></td>`;
+            }
+            $('#loTableBody3').append(`<tr style='background-color: ${getColor(lo, index)};'><td class="p-2 border">${index + 1}</td><td class="p-2 border">${lo.name}</td><td class="p-2 border"><input type='number' class='w-full p-1 border rounded' value='${lo.credits}' onchange='updateLO(${index}, "credits", this.value)'></td><td class="p-2 border">${lo.weight} %</td>${assessmentInputs}</tr>`);
+        });
+        updateTableFooter3();
+    }
 }
 
-function updateAssessment(index, assessment, value) {
-    loList[index][assessment] = parseFloat(value);
+function updateAssessment(index, assessment, value, percentFlag = false) {
+    if (percentFlag === true) {
+        // The input is a Course Percentage
+        loList[index][assessment] = (parseFloat(value) / 100) * totalCredits;
+    } else if (percentFlag === "loPercentage") {
+        // The input is an LO percentage (relative to the LO's own credits)
+        loList[index][assessment] = (parseFloat(value) / 100) * loList[index].credits;
+    } else {
+        // The input is a raw credit value
+        loList[index][assessment] = parseFloat(value);
+    }
     calculateWeights();
     displayLOs();
     updateTotalCredits();
@@ -50,28 +70,62 @@ function updateAssessmentCount() {
 }
 
 function updateTableHeader() {
-    let headers = '<th class="px-6 py-3 border-b-2 border-gray-300 text-left text-xs leading-4 font-medium text-gray-600 uppercase tracking-wider">#</th>' +
-                  '<th class="px-6 py-3 border-b-2 border-gray-300 text-left text-xs leading-4 font-medium text-gray-600 uppercase tracking-wider">LO Name</th>' +
-                  '<th class="px-6 py-3 border-b-2 border-gray-300 text-left text-xs leading-4 font-medium text-gray-600 uppercase tracking-wider">Credits</th>' +
-                  '<th class="px-6 py-3 border-b-2 border-gray-300 text-left text-xs leading-4 font-medium text-gray-600 uppercase tracking-wider">Weight (%)</th>';
+    let headers = '<tr><th class="p-2 border">#</th>' +
+                  '<th class="p-2 border">LO Name</th>' +
+                  '<th class="p-2 border">Credits</th>' +
+                  '<th class="p-2 border">Weight (%)</th>';
     for (let i = 1; i <= assessmentCount; i++) {
-        headers += `<th class="px-6 py-3 border-b-2 border-gray-300 text-left text-xs leading-4 font-medium text-gray-600 uppercase tracking-wider">AS ${i}</th>`;
+        if (currentMethod === 1) {
+            headers += `<th class="p-2 border">AS ${i} (Credits)</th>`;
+        } else if (currentMethod === 2) {
+            headers += `<th class="p-2 border">AS ${i} (LO %)</th>`;
+        } else if (currentMethod === 3) {
+            headers += `<th class="p-2 border">AS ${i} (Course %)</th>`;
+        }
     }
-    $('#tableHeader1').html(headers);
+    headers += '</tr>';
+    $('#tableHeader' + currentMethod).html(headers);
 }
 
 function updateTableFooter1() {
-    let footer = `<tr><th colspan="3" class="px-6 py-3 border-b-2 border-gray-300 text-left text-xs leading-4 font-medium text-gray-600 uppercase tracking-wider">Total Credits:</th><td class="px-6 py-3 border-b-2 border-gray-300">${totalCredits}</td>`;
+    let footer = `<tr><th class="p-2 border" colspan="3">Total Credits:</th><td class="p-2 border">${totalCredits}</td>`;
     for (let i = 1; i <= assessmentCount; i++) {
         let totalAssessmentCredits = 0;
         loList.forEach(lo => {
             totalAssessmentCredits += parseFloat(lo['as' + i] || 0);
         });
         let assessmentPercentage = totalCredits > 0 ? ((totalAssessmentCredits / totalCredits) * 100).toFixed(2) : 0;
-        footer += `<td class="px-6 py-3 border-b-2 border-gray-300">${assessmentPercentage} %</td>`;
+        footer += `<td class="p-2 border">${assessmentPercentage} %</td>`;
     }
     footer += '</tr>';
     $('#tableFooter1').html(footer);
+}
+
+function updateTableFooter2() {
+    let footer = `<tr><th class="p-2 border" colspan="3">Total Credits:</th><td class="p-2 border">${totalCredits}</td>`;
+    for (let i = 1; i <= assessmentCount; i++) {
+        let totalAssessmentCredits = 0;
+        loList.forEach(lo => {
+            totalAssessmentCredits += parseFloat(lo['as' + i] || 0);
+        });
+        let assessmentPercentage = totalCredits > 0 ? ((totalAssessmentCredits / totalCredits) * 100).toFixed(2) : 0;
+        footer += `<td class="p-2 border">${assessmentPercentage} %</td>`;
+    }
+    footer += '</tr>';
+    $('#tableFooter2').html(footer);
+}
+
+function updateTableFooter3() {
+    let footer = `<tr><th class="p-2 border" colspan="3">Total Credits:</th><td class="p-2 border">${totalCredits}</td>`;
+    for (let i = 1; i <= assessmentCount; i++) {
+        let totalCoursePercentage = 0;
+        loList.forEach(lo => {
+            totalCoursePercentage += totalCredits > 0 ? (parseFloat(lo['as' + i] || 0) / totalCredits * 100) : 0;
+        });
+        footer += `<td class="p-2 border">${totalCoursePercentage.toFixed(2)} %</td>`;
+    }
+    footer += '</tr>';
+    $('#tableFooter3').html(footer);
 }
 
 function addLO() {
@@ -114,7 +168,13 @@ function updateTotalCredits() {
 }
 
 function getColor(lo, index) {
-    return validateTotalCredits(index) ? '#ccffcc' : '#ffcccc';
+    if (currentMethod === 1) {
+        return validateTotalCredits(index) ? '#ccffcc' : '#ffcccc';
+    } else if (currentMethod === 2) {
+        return validateLOPercentages(index) ? '#ccffcc' : '#ffcccc';
+    } else if (currentMethod === 3) {
+        return validateCoursePercentages(index) ? '#ccffcc' : '#ffcccc';
+    }
 }
 
 function validateTotalCredits(index) {
@@ -123,6 +183,45 @@ function validateTotalCredits(index) {
         total += parseFloat(loList[index]['as' + i] || 0);
     }
     return Math.abs(total - loList[index].credits) < 0.01;
+}
+
+function validateLOPercentages(index) {
+    let totalPercentage = 0;
+    const lo = loList[index];
+    if (lo.credits > 0) {
+        for (let i = 1; i <= assessmentCount; i++) {
+            totalPercentage += (parseFloat(lo['as' + i] || 0) / lo.credits * 100);
+        }
+    }
+    return Math.abs(totalPercentage - 100) < 0.01;
+}
+
+function validateCoursePercentages(index) {
+    let totalCoursePercentage = 0;
+    const lo = loList[index];
+    if (totalCredits > 0) {
+        for (let i = 1; i <= assessmentCount; i++) {
+            totalCoursePercentage += (parseFloat(lo['as' + i] || 0) / totalCredits * 100);
+        }
+        // Compare against the LO's computed weight (its share of course credits)
+        let expectedPercentage = parseFloat(lo.weight) || 0;
+        return Math.abs(totalCoursePercentage - expectedPercentage) < 0.01;
+    }
+    return true;
+}
+
+function switchMethod(method) {
+    currentMethod = method;
+    
+    // Handle tab visibility
+    $('.tab-pane').removeClass('active');
+    $('#method' + method).addClass('active');
+
+    // Handle button styling
+    $('.tab-btn').removeClass('active-tab');
+    $('.tab-btn').eq(method - 1).addClass('active-tab');
+
+    displayLOs();
 }
 
 
@@ -215,6 +314,7 @@ function saveState() {
         loList,
         totalCredits,
         assessmentCount,
+        currentMethod,
     };
     
     $.ajax({
@@ -238,11 +338,15 @@ function loadState(state) {
         loList = state.loList;
         totalCredits = state.totalCredits;
         assessmentCount = state.assessmentCount;
+        currentMethod = state.currentMethod || 1;
         
         // Update UI elements
         $('#numberOfLOs').val(loList.length);
         $('#numberOfAssessments').val(assessmentCount);
         
+        // Activate the correct tab
+        $('#myTab button[data-bs-target="#method' + currentMethod + '"]').tab('show');
+
         displayLOs();
     }
 }
