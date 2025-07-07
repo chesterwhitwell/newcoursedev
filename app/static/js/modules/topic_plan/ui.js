@@ -1,6 +1,16 @@
+/**
+ * @file ui.js
+ * @description Manages the user interface of the topic plan page.
+ */
+
 import { getEngagementTime, calculateReadingTime, calculateVideoTime } from './calculations.js';
 import { initializeSortable } from './dnd.js';
 
+/**
+ * Extracts the YouTube video ID from a URL.
+ * @param {string} url - The YouTube URL.
+ * @returns {string} The video ID.
+ */
 function getYoutubeVideoId(url) {
     let videoId = '';
     if (url.includes('youtu.be')) {
@@ -12,6 +22,15 @@ function getYoutubeVideoId(url) {
     return videoId;
 }
 
+/**
+ * Renders the entire topic plan.
+ * @param {object} topicPlanData - The topic plan data.
+ * @param {Array} courseMap - The course map data.
+ * @param {object} accordionStates - The states of the accordions.
+ * @param {object} readingScales - The scales for reading time calculation.
+ * @param {object} videoScales - The scales for video time calculation.
+ * @param {boolean} splitEngagementTime - Flag to determine how to split time across TLOs.
+ */
 export function renderTopicPlan(topicPlanData, courseMap, accordionStates, readingScales, videoScales, splitEngagementTime) {
     const topicPlanContainer = document.getElementById('topic-plan-container');
     const currentTopics = topicPlanContainer.querySelectorAll('[data-topic-id]');
@@ -131,6 +150,13 @@ export function renderTopicPlan(topicPlanData, courseMap, accordionStates, readi
     });
 }
 
+/**
+ * Generates the HTML for a form field.
+ * @param {string} id - The ID of the form field.
+ * @param {object} config - The configuration for the form field.
+ * @param {any} value - The initial value of the form field.
+ * @returns {string} The HTML for the form field.
+ */
 export function generateFormField(id, config, value = '') {
     const { type, label, required, options } = config;
     let fieldHtml = `<div class="mt-4">

@@ -1,3 +1,8 @@
+/**
+ * @file events.js
+ * @description Handles event listeners for the topic plan page.
+ */
+
 import { saveTopicPlan, uploadAsset, searchUnsplash, generateImage } from './api.js';
 import { renderTopicPlan, generateFormField } from './ui.js';
 
@@ -5,6 +10,13 @@ let editor = null;
 let currentUnsplashTargetId = null;
 let currentAiGenerateTargetId = null;
 
+/**
+ * Populates the engagement form with fields based on the engagement type.
+ * @param {string} engagementType - The type of the engagement.
+ * @param {object} engagementData - The data of the engagement.
+ * @param {object} engagementSchema - The schema for engagements.
+ * @param {object} engagementTypes - The available engagement types.
+ */
 function populateEngagementForm(engagementType, engagementData, engagementSchema, engagementTypes) {
     const formFieldsContainer = document.getElementById('engagement-form-fields');
     formFieldsContainer.innerHTML = '';
@@ -45,6 +57,14 @@ function populateEngagementForm(engagementType, engagementData, engagementSchema
     commonFields();
 }
 
+/**
+ * Opens the engagement modal to add or edit an engagement.
+ * @param {string} topicId - The ID of the topic.
+ * @param {Array} courseMap - The course map data.
+ * @param {object} engagementTypes - The available engagement types.
+ * @param {object} engagementSchema - The schema for engagements.
+ * @param {object|null} engagement - The engagement to edit, or null to add a new one.
+ */
 function openEngagementModal(topicId, courseMap, engagementTypes, engagementSchema, engagement = null) {
     const engagementForm = document.getElementById('engagement-form');
     engagementForm.reset();
@@ -81,10 +101,24 @@ function openEngagementModal(topicId, courseMap, engagementTypes, engagementSche
     document.getElementById('engagement-modal').classList.remove('hidden');
 }
 
+/**
+ * Closes the engagement modal.
+ */
 function closeEngagementModal() {
     document.getElementById('engagement-modal').classList.add('hidden');
 }
 
+/**
+ * Initializes all event listeners for the topic plan page.
+ * @param {object} topicPlanData - The topic plan data.
+ * @param {Array} courseMap - The course map data.
+ * @param {object} engagementTypes - The available engagement types.
+ * @param {object} engagementSchema - The schema for engagements.
+ * @param {object} readingScales - The scales for reading time calculation.
+ * @param {object} videoScales - The scales for video time calculation.
+ * @param {boolean} splitEngagementTime - Flag to determine how to split time across TLOs.
+ * @param {object} accordionStates - The states of the accordions.
+ */
 export function initializeEventListeners(topicPlanData, courseMap, engagementTypes, engagementSchema, readingScales, videoScales, splitEngagementTime, accordionStates) {
     const topicPlanContainer = document.getElementById('topic-plan-container');
     const engagementModal = document.getElementById('engagement-modal');
