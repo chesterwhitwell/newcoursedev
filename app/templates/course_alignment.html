@@ -67,9 +67,6 @@
     </div>
 </div>
 
-<script>
-    window.alignmentData = {{ alignment_data | tojson | safe }};
-</script>
 <form id="alignment-form" action="{{ url_for('api.save_alignment_table', id=course.id) }}" method="POST">
     <div class="bg-white shadow-md rounded my-6">
         <table id="alignment-table" class="min-w-full table-auto">
@@ -110,5 +107,9 @@
     <textarea name="alignment_data" id="alignment_data" style="display:none;"></textarea>
 </form>
 
-<script type="module" src="{{ url_for('static', filename='js/course_alignment.js') }}"></script>
+<script type="module" 
+        id="course-alignment-script"
+        src="{{ url_for('static', filename='js/course_alignment.js') }}"
+        data-alignment='{{ alignment_data | tojson | safe }}'>
+</script>
 {% endblock %}
