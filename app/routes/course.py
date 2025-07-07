@@ -1,10 +1,8 @@
 import os
 import json
 import uuid
-import re
 from datetime import datetime
-from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, jsonify, Response
-from app.services.course_service import CourseService
+from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
 
 course_bp = Blueprint('course', __name__)
 
