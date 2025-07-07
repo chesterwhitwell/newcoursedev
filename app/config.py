@@ -41,7 +41,12 @@ class Config:
         },
         'Readings': {
             'properties': {
-                'word_count': {'type': 'number', 'label': 'Word Count'}
+                'word_count': {'type': 'number', 'label': 'Word Count'},
+                'level': {
+                    'type': 'select',
+                    'label': 'Level',
+                    'options': ['Narrative', 'Survey', 'Understand', 'Engage']
+                }
             }
         },
         'DX Interactives': {
@@ -52,7 +57,12 @@ class Config:
         'Videos': {
             'properties': {
                 'video_url': {'type': 'video_picker', 'label': 'Video'},
-                'duration': {'type': 'number', 'label': 'Duration (minutes)'}
+                'duration': {'type': 'number', 'label': 'Duration (minutes)'},
+                'level': {
+                    'type': 'select',
+                    'label': 'Level',
+                    'options': ['Narrative', 'Instruction', 'Example', 'Context']
+                }
             }
         },
         'LMS Tasks': {
@@ -66,6 +76,22 @@ class Config:
         #     }
         # }
     }
+
+    READING_SCALES = {
+        'Narrative': 100,
+        'Survey': 150,
+        'Understand': 200,
+        'Engage': 250
+    }
+
+    VIDEO_SCALES = {
+        'Narrative': 1,
+        'Instruction': 2.5,
+        'Example': 1.5,
+        'Context': 1.8
+    }
+
+    SPLIT_ENGAGEMENT_TIME = True
 
 def init_openai(api_key):
     Config.client = openai.OpenAI(api_key=api_key)

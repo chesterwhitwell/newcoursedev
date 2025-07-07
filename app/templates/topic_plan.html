@@ -23,7 +23,13 @@
     <a href="{{ url_for('course.topic_plan', id=course.id) }}" class="ml-4 text-blue-600 underline font-semibold">Topic Plan</a>
 </div>
 
-<div id="topic-plan-container" data-course-map='{{ course_map | tojson }}' data-initial-topic-plan='{{ topic_plan | tojson }}'>
+<div id="topic-plan-container" 
+     data-course-map='{{ course_map | tojson }}' 
+     data-initial-topic-plan='{{ topic_plan | tojson }}'
+     data-engagement-types='{{ engagement_types | tojson }}'
+     data-reading-scales='{{ reading_scales | tojson }}'
+     data-video-scales='{{ video_scales | tojson }}'
+     data-split-engagement-time='{{ split_engagement_time | tojson }}'>
     <!-- Topics and engagements will be rendered here -->
 </div>
 
@@ -34,7 +40,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.14.0/Sortable.min.js"></script>
-<script src="{{ url_for('static', filename='js/topic_plan.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/topic_plan.js') }}"></script>
 
 <!-- Engagement Modal -->
 <div id="engagement-modal" class="fixed z-10 inset-0 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
@@ -105,7 +111,7 @@
                 <div class="mt-4">
                     <input type="text" id="ai-generate-prompt-input" class="w-full border-gray-300 rounded-md shadow-sm" placeholder="Enter a prompt to generate an image...">
                 </div>
-                <div id="ai-generate-results" class="mt-4 grid grid-cols-4 gap-4 h-96 overflow-y-auto">
+                <div id="ai-generate-results" class="mt-4 h-96 flex items-center justify-center">
                     <!-- Search results will be displayed here -->
                 </div>
             </div>
