@@ -209,7 +209,14 @@ def topic_plan(id):
         
         topic_plan_data = migrated_topic_plan
 
-    return render_template('topic_plan.html', course=meta, course_map=course_map_data, topic_plan=topic_plan_data)
+    return render_template('topic_plan.html', 
+                           course=meta, 
+                           course_map=course_map_data, 
+                           topic_plan=topic_plan_data,
+                           engagement_types=current_app.config['ENGAGEMENT_TYPES'],
+                           reading_scales=current_app.config['READING_SCALES'],
+                           video_scales=current_app.config['VIDEO_SCALES'],
+                           split_engagement_time=current_app.config['SPLIT_ENGAGEMENT_TIME'])
 
 @course_bp.route('/course/<id>/alignment/download/<format>')
 def download_alignment(id, format):

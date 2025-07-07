@@ -7,6 +7,44 @@ document.addEventListener('DOMContentLoaded', function () {
     let editor = null;
     const courseMap = JSON.parse(topicPlanContainer.dataset.courseMap || '[]');
     const initialTopicPlan = JSON.parse(topicPlanContainer.dataset.initialTopicPlan || '{}');
+    const engagementTypes = JSON.parse(topicPlanContainer.dataset.engagementTypes || '{}');
+    const readingScales = JSON.parse(topicPlanContainer.dataset.readingScales || '{}');
+    const videoScales = JSON.parse(topicPlanContainer.dataset.videoScales || '{}');
+    const splitEngagementTime = JSON.parse(topicPlanContainer.dataset.splitEngagementTime || 'false');
+
+    function getEngagementTime(engagement) {
+        if (engagement.type === 'Readings') {
+            if (!engagement.word_count || !engagement.level || !readingScales[engagement.level]) {
+                return 0;
+            }
+            return Math.ceil(engagement.word_count / readingScales[engagement.level]);
+        }
+        if (engagement.type === 'Videos') {
+            if (!engagement.duration || !engagement.level || !videoScales[engagement.level]) {
+                return 0;
+            }
+            return Math.ceil(engagement.duration * videoScales[engagement.level]);
+        }
+        return 0;
+    }
+
+    function calculateVideoTime(duration, level) {
+        if (!duration || !level || !videoScales[level]) {
+            return null;
+        }
+        const scale = videoScales[level];
+        const time = Math.ceil(duration * scale);
+        return time > 0 ? `${time} min` : null;
+    }
+
+    function calculateReadingTime(wordCount, level) {
+        if (!wordCount || !level || !readingScales[level]) {
+            return null;
+        }
+        const scale = readingScales[level];
+        const time = Math.ceil(wordCount / scale);
+        return time > 0 ? `${time} min` : null;
+    }
 
     function renderTopicPlan() {
         const currentTopics = topicPlanContainer.querySelectorAll('[data-topic-id]');
@@ -22,6 +60,28 @@ document.addEventListener('DOMContentLoaded', function () {
         courseMap.forEach((topic, topicIndex) => {
             const engagements = topicPlanData[topic.id] || [];
             const tloMap = {};
+            const tloTimes = {};
+            let totalTopicTime = 0;
+
+            if (Array.isArray(topic.learning_outcomes)) {
+                topic.learning_outcomes.forEach((lo) => {
+                    tloTimes[lo.tlo] = 0;
+                });
+            }
+
+            engagements.forEach(engagement => {
+                const time = getEngagementTime(engagement);
+                totalTopicTime += time;
+                if (engagement.aligned_tlos && engagement.aligned_tlos.length > 0) {
+                    const timePerTlo = splitEngagementTime ? time / engagement.aligned_tlos.length : time;
+                    engagement.aligned_tlos.forEach(tlo => {
+                        if (tloTimes.hasOwnProperty(tlo)) {
+                            tloTimes[tlo] += timePerTlo;
+                        }
+                    });
+                }
+            });
+
             if (Array.isArray(topic.learning_outcomes)) {
                 topic.learning_outcomes.forEach((lo, loIndex) => {
                     tloMap[lo.tlo] = `${topicIndex + 1}.${loIndex + 1}`;
@@ -33,7 +93,10 @@ document.addEventListener('DOMContentLoaded', function () {
             topicEl.dataset.topicId = topic.id;
             topicEl.innerHTML = `
                 <div class="flex justify-between items-center cursor-pointer" data-action="toggle-collapse">
-                    <h3 class="text-xl font-semibold">Topic ${topicIndex + 1}: ${topic.title}</h3>
+                    <div>
+                        <h3 class="text-xl font-semibold">Topic ${topicIndex + 1}: ${topic.title}</h3>
+                        <p class="text-sm text-gray-500">Total Engagement Time: ${Math.ceil(totalTopicTime)} min</p>
+                    </div>
                     <button class="text-gray-500 hover:text-gray-700 accordion-icon">▼</button>
                 </div>
                 <div class="accordion-content">
@@ -41,7 +104,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <p class="text-gray-700 mb-4">${topic.description}</p>
                     <h4 class="font-semibold mb-2">Topic Learning Outcomes:</h4>
                     <ul class="list-disc list-inside text-gray-600 hanging-indent mb-4">
-                        ${Array.isArray(topic.learning_outcomes) ? topic.learning_outcomes.map((lo, loIndex) => `<li><strong>${topicIndex + 1}.${loIndex + 1}</strong> ${lo.tlo}</li>`).join('') : ''}
+                        ${Array.isArray(topic.learning_outcomes) ? topic.learning_outcomes.map((lo, loIndex) => `<li><strong>${topicIndex + 1}.${loIndex + 1}</strong> ${lo.tlo} <span class="text-gray-500">(${Math.ceil(tloTimes[lo.tlo])} min)</span></li>`).join('') : ''}
                     </ul>
                     <div class="engagements-list border-t pt-4 mt-4">
                         ${engagements.map(engagement => `
@@ -49,7 +112,11 @@ document.addEventListener('DOMContentLoaded', function () {
                                 <div class="flex justify-between items-center">
                                     <h4 class="text-lg font-semibold">${engagement.name}</h4>
                                     <div class="flex items-center">
-                                        <span class="text-gray-500 mr-4">${engagement.type}</span>
+                                        <span class="text-gray-500 mr-4">
+                                            ${engagement.type}
+                                            ${engagement.type === 'Readings' ? `(${calculateReadingTime(engagement.word_count, engagement.level) || 'N/A'})` : ''}
+                                            ${engagement.type === 'Videos' ? `(${calculateVideoTime(engagement.duration, engagement.level) || 'N/A'})` : ''}
+                                        </span>
                                         <span class="text-gray-500 mr-4">TLOs: ${engagement.aligned_tlos.map(tlo => tloMap[tlo]).join(', ')}</span>
                                         <div>
                                             <button data-action="edit-engagement" class="text-blue-500 hover:text-blue-700 mr-2">Edit</button>
@@ -545,4 +612,79 @@ document.addEventListener('DOMContentLoaded', function () {
             renderTopicPlan();
         })
         .catch(error => console.error('Error fetching engagement schema:', error));
+
+    function populateEngagementForm(engagementType, engagementData = {}) {
+        const formFieldsContainer = document.getElementById('engagement-form-fields');
+        formFieldsContainer.innerHTML = '';
+        if (editor) {
+            editor.destroy();
+            editor = null;
+        }
+    
+        const commonFields = () => {
+            engagementSchema.common_properties.forEach(prop => {
+                formFieldsContainer.innerHTML += generateFormField(prop.id, prop.config, engagementData[prop.id]);
+            });
+    
+            const descriptionConfig = engagementSchema.common_properties.find(p => p.id === 'description');
+            if (descriptionConfig && descriptionConfig.config.type === 'wysiwyg') {
+                setTimeout(() => {
+                    editor = new toastui.Editor({
+                        el: document.querySelector('#engagement-description-editor'),
+                        height: '300px',
+                        initialEditType: 'wysiwyg',
+                        previewStyle: 'vertical',
+                        initialValue: engagementData.description || ''
+                    });
+                }, 0);
+            }
+        };
+    
+        const typeSpecificFields = () => {
+            const typeSchema = engagementTypes[engagementType];
+            if (typeSchema && typeSchema.properties) {
+                for (const prop in typeSchema.properties) {
+                    formFieldsContainer.innerHTML += generateFormField(prop, typeSchema.properties[prop], engagementData[prop]);
+                }
+            }
+        };
+    
+        typeSpecificFields();
+        commonFields();
+    }
+
+    function openEngagementModal(topicId, engagement = null) {
+        engagementForm.reset();
+        document.getElementById('engagement-topic-id').value = topicId;
+        document.getElementById('engagement-id').value = engagement ? engagement.id : '';
+        document.getElementById('modal-title').textContent = engagement ? 'Edit Engagement' : 'Add Engagement';
+
+        const typeSelect = document.getElementById('engagement-type');
+        typeSelect.innerHTML = Object.keys(engagementTypes).map(type => `<option ${type === (engagement && engagement.type) ? 'selected' : ''}>${type}</option>`).join('');
+
+        if (engagement) {
+            typeSelect.value = engagement.type;
+            populateEngagementForm(engagement.type, engagement);
+        } else {
+            populateEngagementForm(typeSelect.value);
+        }
+
+        const tlosContainer = document.getElementById('engagement-tlos');
+        tlosContainer.innerHTML = '';
+        const topicIndex = courseMap.findIndex(t => t.id === topicId);
+        const topic = courseMap[topicIndex];
+        if (Array.isArray(topic.learning_outcomes)) {
+            topic.learning_outcomes.forEach((lo, loIndex) => {
+                const isChecked = engagement && engagement.aligned_tlos.includes(lo.tlo);
+                tlosContainer.innerHTML += `
+                    <label class="inline-flex items-center">
+                        <input type="checkbox" class="form-checkbox" value="${lo.tlo}" ${isChecked ? 'checked' : ''}>
+                        <span class="ml-2"><strong>${topicIndex + 1}.${loIndex + 1}</strong> ${lo.tlo}</span>
+                    </label>
+                `;
+            });
+        }
+
+        engagementModal.classList.remove('hidden');
+    }
 });

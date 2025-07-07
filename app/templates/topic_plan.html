@@ -23,7 +23,13 @@
     <a href="{{ url_for('course.topic_plan', id=course.id) }}" class="ml-4 text-blue-600 underline font-semibold">Topic Plan</a>
 </div>
 
-<div id="topic-plan-container" data-course-map='{{ course_map | tojson }}' data-initial-topic-plan='{{ topic_plan | tojson }}'>
+<div id="topic-plan-container" 
+     data-course-map='{{ course_map | tojson }}' 
+     data-initial-topic-plan='{{ topic_plan | tojson }}'
+     data-engagement-types='{{ engagement_types | tojson }}'
+     data-reading-scales='{{ reading_scales | tojson }}'
+     data-video-scales='{{ video_scales | tojson }}'
+     data-split-engagement-time='{{ split_engagement_time | tojson }}'>
     <!-- Topics and engagements will be rendered here -->
 </div>
 
