@@ -1,0 +1,10 @@
+{
+    "1": {
+        "username": "chacha",
+        "password": "pbkdf2:sha256:1000000$a4vW5uypJoG2FRg4$5806bdb5f3e136836a75584275e77766b2002d9c87e32efe9c6f9cf83371aeed"
+    },
+    "2": {
+        "username": "chester",
+        "password": "pbkdf2:sha256:1000000$IkBQN084JvWcA4cD$97bbef24776170828d69a4b101034d3d4505b73be637c42841467dc0d7ae639f"
+    }
+}

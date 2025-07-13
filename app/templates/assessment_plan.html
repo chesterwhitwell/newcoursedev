@@ -72,11 +72,12 @@
     </div>
 </div>
 
-<script>
-    window.courseId = "{{ course.id }}";
-    window.alignmentData = {{ alignment_data | tojson | safe }};
-    window.assessmentPlanData = {{ assessment_plan_data | tojson | safe }};
-</script>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script type="module" src="{{ url_for('static', filename='js/assessment_plan.js') }}"></script>
+<script type="module" 
+        id="assessment-plan-script"
+        src="{{ url_for('static', filename='js/assessment_plan.js') }}"
+        data-course-id="{{ course.id }}"
+        data-alignment='{{ alignment_data | tojson | safe }}'
+        data-assessment-plan='{{ assessment_plan_data | tojson | safe }}'>
+</script>
 {% endblock %}

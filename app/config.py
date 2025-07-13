@@ -2,7 +2,7 @@ import os
 import openai
 
 class Config:
-    SECRET_KEY = os.getenv("FLASK_SECRET_KEY", "a_default_secret_key")
+    SECRET_KEY = os.environ.get('SECRET_KEY', 'a-default-secret-key-for-development')
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
     UNSPLASH_ACCESS_KEY = os.getenv("UNSPLASH_ACCESS_KEY")
     client = None

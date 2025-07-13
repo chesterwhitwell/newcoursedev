@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     initializeEventListeners();
 
-    // alignmentData is now defined in a script tag in the HTML
-    let alignmentData = window.alignmentData || [];
+    const script = document.getElementById('course-alignment-script');
+    const alignmentData = JSON.parse(script.dataset.alignment || '[]');
 
     if (alignmentData && alignmentData.length > 0) {
         handleConfirmationModal();

@@ -3,10 +3,12 @@ import json
 import uuid
 from datetime import datetime
 from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
+from flask_login import login_required
 
 course_bp = Blueprint('course', __name__)
 
 @course_bp.route('/create', methods=['GET', 'POST'])
+@login_required
 def create_course():
     if request.method == 'POST':
         title = request.form['course_title']
@@ -37,6 +39,7 @@ def create_course():
     return render_template('create_course.html')
 
 @course_bp.route('/course/<id>/description', methods=['GET', 'POST'])
+@login_required
 def course_description(id):
     courses_dir = current_app.config['COURSES_DIR']
     meta_path = os.path.join(courses_dir, id, 'course_meta.json')
@@ -63,6 +66,7 @@ def course_description(id):
     return render_template('course_description.html', course=meta, description=description)
 
 @course_bp.route('/course/<id>/alignment', methods=['GET', 'POST'])
+@login_required
 def course_alignment(id):
     courses_dir = current_app.config['COURSES_DIR']
     meta_path = os.path.join(courses_dir, id, 'course_meta.json')
@@ -93,6 +97,7 @@ def course_alignment(id):
     return render_template('course_alignment.html', course=meta, alignment_data=alignment_data)
 
 @course_bp.route('/course/<id>/assessment-plan', methods=['GET', 'POST'])
+@login_required
 def assessment_plan(id):
     courses_dir = current_app.config['COURSES_DIR']
     meta_path = os.path.join(courses_dir, id, 'course_meta.json')
@@ -128,6 +133,7 @@ def assessment_plan(id):
     return render_template('assessment_plan.html', course=meta, alignment_data=alignment_data, assessment_plan_data=assessment_plan_data)
 
 @course_bp.route('/course/<id>/course-map', methods=['GET', 'POST'])
+@login_required
 def course_map(id):
     courses_dir = current_app.config['COURSES_DIR']
     meta_path = os.path.join(courses_dir, id, 'course_meta.json')
@@ -157,6 +163,7 @@ def course_map(id):
     return render_template('course_map.html', course=meta, course_map=course_map_data)
 
 @course_bp.route('/course/<id>/topic-plan', methods=['GET', 'POST'])
+@login_required
 def topic_plan(id):
     courses_dir = current_app.config['COURSES_DIR']
     meta_path = os.path.join(courses_dir, id, 'course_meta.json')
@@ -217,6 +224,7 @@ def topic_plan(id):
                            split_engagement_time=current_app.config['SPLIT_ENGAGEMENT_TIME'])
 
 @course_bp.route('/course/<id>/alignment/download/<format>')
+@login_required
 def download_alignment(id, format):
     courses_dir = current_app.config['COURSES_DIR']
     alignment_path = os.path.join(courses_dir, id, 'alignment.json')
@@ -249,6 +257,7 @@ def download_alignment(id, format):
         return redirect(url_for('course.course_alignment', id=id))
 
 @course_bp.route('/course/<id>/alignment/import', methods=['POST'])
+@login_required
 def import_alignment(id):
     courses_dir = current_app.config['COURSES_DIR']
     alignment_path = os.path.join(courses_dir, id, 'alignment.json')
@@ -299,6 +308,7 @@ def parse_alignment_md(content):
     return data
 
 @course_bp.route('/course/<id>/delete', methods=['POST'])
+@login_required
 def delete_course(id):
     try:
         CourseService.delete_course(id)
@@ -309,6 +319,7 @@ def delete_course(id):
         return jsonify({'success': False, 'message': str(e)}), 500
 
 @course_bp.route('/course/<id>/course-map/download/<format>')
+@login_required
 def download_course_map(id, format):
     courses_dir = current_app.config['COURSES_DIR']
     course_map_path = os.path.join(courses_dir, id, 'course_map.json')
@@ -342,6 +353,7 @@ def download_course_map(id, format):
         return redirect(url_for('course.course_map', id=id))
 
 @course_bp.route('/course/<id>/course-map/import', methods=['POST'])
+@login_required
 def import_course_map(id):
     courses_dir = current_app.config['COURSES_DIR']
     course_map_path = os.path.join(courses_dir, id, 'course_map.json')

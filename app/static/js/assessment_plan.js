@@ -53,10 +53,17 @@ function loadState(savedState) {
 
 // Initialize the assessment plan when the document is ready.
 $(document).ready(function(){
-    if (window.assessmentPlanData && window.assessmentPlanData.loList && window.assessmentPlanData.loList.length > 0) {
-        loadState(window.assessmentPlanData);
-    } else if (window.alignmentData && window.alignmentData.length > 0) {
-        initializeFromAlignmentData(window.alignmentData);
+    const script = document.getElementById('assessment-plan-script');
+    const courseId = script.dataset.courseId;
+    const alignmentData = JSON.parse(script.dataset.alignment);
+    const assessmentPlanData = JSON.parse(script.dataset.assessmentPlan);
+
+    window.courseId = courseId;
+
+    if (assessmentPlanData && assessmentPlanData.loList && assessmentPlanData.loList.length > 0) {
+        loadState(assessmentPlanData);
+    } else if (alignmentData && alignmentData.length > 0) {
+        initializeFromAlignmentData(alignmentData);
     } else {
         // Fallback if no data is available
         ui.displayLOs();

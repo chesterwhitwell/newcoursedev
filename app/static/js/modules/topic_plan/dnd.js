@@ -1,5 +1,15 @@
+/**
+ * @file dnd.js
+ * @description Handles drag-and-drop functionality for the topic plan.
+ */
+
 import { saveTopicPlan } from './api.js';
 
+/**
+ * Initializes the sortable functionality for the engagements list.
+ * @param {HTMLElement} engagementsList - The container element for the engagements.
+ * @param {object} topicPlanData - The topic plan data.
+ */
 export function initializeSortable(engagementsList, topicPlanData) {
     new Sortable(engagementsList, {
         group: 'engagements',
